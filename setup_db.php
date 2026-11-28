@@ -1057,6 +1057,12 @@ function applySchemaMigrations(PDO $pdo): void {
                 __DIR__ . '/content/articles/devs-sa-vyslovuje-deus.php'
             );
         },
+        '2026112805_prompt_is_not_a_vault_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile(
+                $pdo,
+                __DIR__ . '/content/articles/prompt-nie-je-trezor.php'
+            );
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
