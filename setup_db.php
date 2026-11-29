@@ -1063,6 +1063,12 @@ function applySchemaMigrations(PDO $pdo): void {
                 __DIR__ . '/content/articles/prompt-nie-je-trezor.php'
             );
         },
+        '2026112901_uncertainty_kierkegaard_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile(
+                $pdo,
+                __DIR__ . '/content/articles/predtym-nez-vieme-ako-to-dopadne.php'
+            );
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
