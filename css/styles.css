@@ -924,6 +924,12 @@ section {
   margin-bottom: var(--spacing-lg);
 }
 
+.about-intro > div:only-child {
+  grid-column: 1 / -1;
+  max-width: 75ch;
+  margin-inline: auto;
+}
+
 .about-caricature {
   display: block;
   width: 100%;

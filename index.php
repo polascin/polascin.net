@@ -90,7 +90,9 @@ $canonicalUrl = absoluteLangUrl($lang, 'index.php');
     <div class="container">
       <h2 class="section-title reveal"><?= te('home.about_heading') ?></h2>
       <div class="about-intro">
+        <?php if (random_int(0, 1) === 1): ?>
         <img src="images/lubomir-polascin-karikatura.webp" alt="<?= te('home.caricature_alt') ?>" class="about-caricature" width="1254" height="1254" loading="lazy" decoding="async">
+        <?php endif; ?>
         <div>
           <p><?= nl2br(htmlspecialchars($aboutIntro, ENT_QUOTES, 'UTF-8'), false) ?></p>
           <p><?= nl2br(htmlspecialchars($aboutWho, ENT_QUOTES, 'UTF-8'), false) ?></p>
