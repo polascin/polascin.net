@@ -1084,6 +1084,9 @@ function applySchemaMigrations(PDO $pdo): void {
         '2026120504_print_proof_article' => static function (PDO $pdo): void {
             seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/ktora-verzia-sa-dostala-na-papier.php');
         },
+        '2026120505_piano_roll_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/co-sa-zmesti-na-dierovanu-pasku.php');
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);

@@ -150,6 +150,7 @@ const EXPECTED_MIGRATIONS = [
     '2026120502_preliminary_results_article',
     '2026120503_lab_import_article',
     '2026120504_print_proof_article',
+    '2026120505_piano_roll_article',
 ];
 
 /** Očakávané tabuľky. Zhodu s `setup_db.php` stráži test v `tests/run.php`. */
