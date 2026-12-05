@@ -1090,6 +1090,11 @@ function applySchemaMigrations(PDO $pdo): void {
         '2026120506_piano_roll_ending' => static function (PDO $pdo): void {
             refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/co-sa-zmesti-na-dierovanu-pasku.php');
         },
+        '2026120507_three_essays_revision' => static function (PDO $pdo): void {
+            refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/oznamenie-unesie-uzsi-titulok.php');
+            refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/policko-ktore-ostalo-prazdne.php');
+            refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/ktora-verzia-sa-dostala-na-papier.php');
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
