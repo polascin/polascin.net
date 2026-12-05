@@ -147,6 +147,9 @@ const EXPECTED_MIGRATIONS = [
     '2026112805_prompt_is_not_a_vault_article',
     '2026112901_uncertainty_kierkegaard_article',
     '2026120501_patient_instructions_article',
+    '2026120502_preliminary_results_article',
+    '2026120503_lab_import_article',
+    '2026120504_print_proof_article',
 ];
 
 /** Očakávané tabuľky. Zhodu s `setup_db.php` stráži test v `tests/run.php`. */
