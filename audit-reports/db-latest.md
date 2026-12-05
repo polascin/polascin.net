@@ -1,31 +1,31 @@
 # Kontrola produkčnej databázy: polascin.net
 
-Generované: 2026-12-04 21:37:01 CET  
+Generované: 2026-12-05 21:37:01 CET  
 Server: `MariaDB 11.4.x`  
 Režim: read-only transakcia, iba `SELECT`/`SHOW`
 
 Názov databázy a presná verzia servera sa do reportu zámerne nepíšu:
 repozitár je verejný.
 
-STATUS: OK
-NALEZOV: 0
+STATUS: NÁLEZY
+NALEZOV: 1
 
 ## Súhrn
 
-Bez nálezov: schéma, migrácie, indexy, účty aj retencia sú v očakávanom stave.
+- **KRITICKÉ**: Migrácia `2026120505_piano_roll_article` nie je aplikovaná: nasadený kód počíta so schémou, ktorú DB nemá.
 
 ## Tabuľky
 
 | Tabuľka | Engine | Collation | Riadkov (presne) |
 | --- | --- | --- | --- |
-| `access_logs` | InnoDB | utf8mb4_unicode_ci | 112842 |
+| `access_logs` | InnoDB | utf8mb4_unicode_ci | 113823 |
 | `admin_audit_log` | InnoDB | utf8mb4_unicode_ci | 68 |
-| `articles` | InnoDB | utf8mb4_unicode_ci | 710 |
+| `articles` | InnoDB | utf8mb4_unicode_ci | 750 |
 | `contact_messages` | InnoDB | utf8mb4_unicode_ci | 10 |
 | `content_blocks` | InnoDB | utf8mb4_unicode_ci | 5 |
 | `form_rate_limit` | InnoDB | utf8mb4_unicode_ci | 0 |
 | `newsletter_subscribers` | InnoDB | utf8mb4_unicode_ci | 0 |
-| `schema_migrations` | InnoDB | utf8mb4_unicode_ci | 107 |
+| `schema_migrations` | InnoDB | utf8mb4_unicode_ci | 111 |
 | `users` | InnoDB | utf8mb4_unicode_ci | 1 |
 
 ## Migrácie schémy
@@ -137,6 +137,11 @@ Bez nálezov: schéma, migrácie, indexy, účty aj retencia sú v očakávanom 
 - ✅ `2026112804_devs_is_deus_article`: 2026-11-28 14:19:16
 - ✅ `2026112805_prompt_is_not_a_vault_article`: 2026-11-28 17:40:27
 - ✅ `2026112901_uncertainty_kierkegaard_article`: 2026-11-29 01:21:48
+- ✅ `2026120501_patient_instructions_article`: 2026-12-05 21:21:42
+- ✅ `2026120502_preliminary_results_article`: 2026-12-05 21:34:21
+- ✅ `2026120503_lab_import_article`: 2026-12-05 21:34:21
+- ✅ `2026120504_print_proof_article`: 2026-12-05 21:34:21
+- ❌ `2026120505_piano_roll_article`: **neaplikovaná**
 
 ## Indexy strážené migráciou
 
@@ -152,18 +157,18 @@ Bez nálezov: schéma, migrácie, indexy, účty aj retencia sú v očakávanom 
 
 ## Obsah a jazyky
 
-- Publikovaných článkov: 710
+- Publikovaných článkov: 750
 - Články podľa jazyka:
-  - `cs`: 71
-  - `de`: 71
-  - `en`: 71
-  - `es`: 71
-  - `fr`: 71
-  - `hu`: 71
-  - `it`: 71
-  - `pl`: 71
-  - `sk`: 71
-  - `uk`: 71
+  - `cs`: 75
+  - `de`: 75
+  - `en`: 75
+  - `es`: 75
+  - `fr`: 75
+  - `hu`: 75
+  - `it`: 75
+  - `pl`: 75
+  - `sk`: 75
+  - `uk`: 75
 - Obsahové bloky podľa jazyka:
   - `sk`: 5
 
@@ -174,10 +179,10 @@ Kontaktné správy: **180 dní**; nepotvrdený newsletter: **72 hodín**; admini
 
 | Tabuľka | Riadkov | Najstarší záznam | Vek (dní) |
 | --- | --- | --- | --- |
-| `access_logs` | 112842 | 2026-09-05 23:08:07 | 89 |
-| `contact_messages` | 10 | 2026-11-15 17:54:14 | 19 |
+| `access_logs` | 113823 | 2026-09-06 22:47:01 | 89 |
+| `contact_messages` | 10 | 2026-11-15 17:54:14 | 20 |
 | `newsletter_subscribers` | 0 | - | - |
-| `admin_audit_log` | 68 | 2026-09-11 19:22:06 | 84 |
+| `admin_audit_log` | 68 | 2026-09-11 19:22:06 | 85 |
 | `form_rate_limit` | 0 | - | - |
 
 Kontaktné správy: **0** vybavených, **10** nevybavených
