@@ -1,6 +1,6 @@
 # Kontrola produkčnej databázy: polascin.net
 
-Generované: 2026-12-06 03:10:31 CET  
+Generované: 2026-12-06 21:37:01 CET  
 Server: `MariaDB 11.4.x`  
 Režim: read-only transakcia, iba `SELECT`/`SHOW`
 
@@ -18,12 +18,12 @@ Bez nálezov: schéma, migrácie, indexy, účty aj retencia sú v očakávanom 
 
 | Tabuľka | Engine | Collation | Riadkov (presne) |
 | --- | --- | --- | --- |
-| `access_logs` | InnoDB | utf8mb4_unicode_ci | 114498 |
+| `access_logs` | InnoDB | utf8mb4_unicode_ci | 114949 |
 | `admin_audit_log` | InnoDB | utf8mb4_unicode_ci | 68 |
 | `articles` | InnoDB | utf8mb4_unicode_ci | 760 |
-| `contact_messages` | InnoDB | utf8mb4_unicode_ci | 10 |
+| `contact_messages` | InnoDB | utf8mb4_unicode_ci | 11 |
 | `content_blocks` | InnoDB | utf8mb4_unicode_ci | 5 |
-| `form_rate_limit` | InnoDB | utf8mb4_unicode_ci | 0 |
+| `form_rate_limit` | InnoDB | utf8mb4_unicode_ci | 4 |
 | `newsletter_subscribers` | InnoDB | utf8mb4_unicode_ci | 0 |
 | `schema_migrations` | InnoDB | utf8mb4_unicode_ci | 114 |
 | `users` | InnoDB | utf8mb4_unicode_ci | 1 |
@@ -181,12 +181,12 @@ Kontaktné správy: **180 dní**; nepotvrdený newsletter: **72 hodín**; admini
 
 | Tabuľka | Riadkov | Najstarší záznam | Vek (dní) |
 | --- | --- | --- | --- |
-| `access_logs` | 114498 | 2026-09-07 02:24:26 | 90 |
-| `contact_messages` | 10 | 2026-11-15 17:54:14 | 20 |
+| `access_logs` | 114949 | 2026-09-07 21:47:38 | 89 |
+| `contact_messages` | 11 | 2026-11-15 17:54:14 | 21 |
 | `newsletter_subscribers` | 0 | - | - |
-| `admin_audit_log` | 68 | 2026-09-11 19:22:06 | 85 |
-| `form_rate_limit` | 0 | - | - |
+| `admin_audit_log` | 68 | 2026-09-11 19:22:06 | 86 |
+| `form_rate_limit` | 4 | 2026-12-06 06:55:12 | 0 |
 
-Kontaktné správy: **0** vybavených, **10** nevybavených
+Kontaktné správy: **0** vybavených, **11** nevybavených
 (z toho **0** nevybavených dlhšie ako 30 dní, **0** správ prekročilo retenčnú lehotu 180 dní).
 
