@@ -1095,6 +1095,15 @@ function applySchemaMigrations(PDO $pdo): void {
             refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/policko-ktore-ostalo-prazdne.php');
             refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/ktora-verzia-sa-dostala-na-papier.php');
         },
+        '2026121001_home_hd_access_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/uhrada-este-nie-je-liecba-doma.php');
+        },
+        '2026121002_deploy_commit_snapshot_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/nasadzuj-commit-nie-notebook.php');
+        },
+        '2026121003_deposit_receipt_milestone_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/milnik-vydania-ktory-si-nikto-nefoti.php');
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
