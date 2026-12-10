@@ -156,6 +156,7 @@ const EXPECTED_MIGRATIONS = [
     '2026121001_home_hd_access_article',
     '2026121002_deploy_commit_snapshot_article',
     '2026121003_deposit_receipt_milestone_article',
+    '2026121004_three_essays_polish',
 ];
 
 /** Očakávané tabuľky. Zhodu s `setup_db.php` stráži test v `tests/run.php`. */

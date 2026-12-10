@@ -26,13 +26,13 @@ return [
     'image' => 'images/articles/nasadzuj-commit-nie-notebook.webp',
     'translations' => [
         'sk' => [
-            'title' => 'Nasadzuj commit, nie svoj notebook',
+            'title' => 'Nasadzuj commit, nie notebook',
             'image_alt' => 'Otvorená fialová zložka s voľnými listami papiera a mosadzným perom vedľa priehľadnej sklenenej kocky s tyrkysovým mnohostenom.',
             'excerpt' => 'Nasadenie sa môže do posledného súboru zhodovať s tým, čo máte práve na disku, a predsa poslať na server nesprávnu vec. Úpravou skriptu pre projekt Solmera-34K som od seba oddelil pracovný adresár a balík z konkrétneho commitu.',
             'content' => <<<'HTML'
 <p>V skripte nasadenia pre webový katalóg Solmera-34K som uložil jednu zmenu: prestať na server baliť živý pracovný adresár a nasadzovať výlučne snímku konkrétneho commitu v systéme Git.</p>
-<p>Ten rozdiel vyznieva malicherne iba dovtedy, kým do hry nevstúpia konce riadkov v systéme Windows. Pri automatickom prepínaní koncov riadkov môžu mať súbory v pracovnom adresári iné bajty než tie isté súbory uložené v repozitári. Porovnávanie kontrolných súčtov potom hlási zmeny aj tam, kde ide len o spôsob zápisu na disku. A keď skript číta priamo pracovný adresár, do balíka sa ľahko dostanú aj rozpracované úpravy, ktoré nikto nechcel vydať.</p>
-<p>Upravený skript preloží zadaný odkaz v Gite na konkrétny commit, príkazom <code>git archive</code> z neho vytvorí dočasnú snímku a až z nej počíta kontrolné súčty a balí súbory. Predvolene berie <code>HEAD</code>. Ak sú v pracovnom adresári neuložené zmeny, skript vypíše upozornenie, no do balíka na nasadenie ich nezahrnie.</p>
+<p>Ten rozdiel vyznieva malicherne iba dovtedy, kým do hry nevstúpia konce riadkov v systéme Windows. Pri automatickom prevode koncov riadkov môžu mať súbory v pracovnom adresári iné bajty než tie isté súbory uložené v repozitári. Porovnávanie kontrolných súčtov potom hlási zmeny aj tam, kde ide len o spôsob zápisu na disku. A keď skript číta priamo pracovný adresár, do balíka sa ľahko dostanú aj rozpracované úpravy, ktoré nikto nechcel vydať.</p>
+<p>Upravený skript vyhodnotí zadanú referenciu v Gite na konkrétny commit, príkazom <code>git archive</code> z neho vytvorí dočasnú snímku a až z nej počíta kontrolné súčty a balí súbory. Predvolene berie <code>HEAD</code>. Ak sú v pracovnom adresári neuložené zmeny, skript vypíše upozornenie, no do balíka na nasadenie ich nezahrnie.</p>
 <p>Jedna hranica však zostáva: overovacie kontroly pred balením stále čítajú pracovný adresár. Zmena teda robí opakovateľným samotné balenie, nie celý proces vydania. Tento záznam opisuje zmenu uloženú v repozitári, nie potvrdené nasadenie na živý server.</p>
 <p>Práve v tom rozlíšení je pointa. Keď poviete „nasadili sme commit X“, viete doložiť, že nahrané bajty prišli skutočne z commitu X, a nie z toho, čo vám náhodou zostalo ležať na počítači?</p>
 <p><em>Osobná skúsenosť z vývoja softvéru, nie návod na klinickú prax. Označenie Solmera-34K je fiktívna náhrada názvu webového projektu.</em></p>
@@ -54,7 +54,7 @@ HTML,
 HTML,
         ],
         'cs' => [
-            'title' => 'Nasazuj commit, ne svůj notebook',
+            'title' => 'Nasazuj commit, ne notebook',
             'image_alt' => 'Otevřená fialová složka s volnými listy papíru a mosazným perem vedle průhledné skleněné krychle s tyrkysovým mnohostěnem.',
             'excerpt' => 'Nasazení se může do posledního souboru shodovat s tím, co máte právě na disku, a přesto poslat na server nesprávnou věc. Úpravou skriptu pro projekt Solmera-34K jsem oddělil pracovní adresář od balíčku z konkrétního commitu.',
             'content' => <<<'HTML'
@@ -110,7 +110,7 @@ HTML,
 HTML,
         ],
         'pl' => [
-            'title' => 'Wdrażaj commit, nie swój laptop',
+            'title' => 'Wdrażaj commit, nie laptop',
             'image_alt' => 'Otwarta fioletowa teczka z luźnymi kartkami papieru i mosiężnym piórem obok przezroczystego szklanego sześcianu z turkusowym wielościanem.',
             'excerpt' => 'Wdrożenie może co do pliku zgadzać się z tym, co leży na dysku, a mimo to wysłać na serwer niewłaściwą wersję. Zmieniając skrypt dla projektu Solmera-34K, oddzieliłem katalog roboczy od paczki z konkretnego commita.',
             'content' => <<<'HTML'
@@ -152,14 +152,14 @@ HTML,
 HTML,
         ],
         'uk' => [
-            'title' => 'Розгортай коміт, а не свій ноутбук',
+            'title' => 'Розгортай коміт, а не ноутбук',
             'image_alt' => 'Відкрита фіолетова тека з вільними аркушами паперу та латунною ручкою поруч із прозорим скляним кубом, у якому замкнений бірюзовий багатогранник.',
             'excerpt' => 'Розгортання може до останнього файлу збігатися з тим, що лежить на диску, і все одно відправити на сервер не те. Змінивши скрипт для проєкту Solmera-34K, я відокремив робочий каталог від пакунка з конкретного коміту.',
             'content' => <<<'HTML'
 <p>У скрипті розгортання для вебкаталогу Solmera-34K я зафіксував одну зміну: припинити пакувати живий робочий каталог і розгортати виключно знімок конкретного коміту в системі Git.</p>
 <p>Ця різниця здається прискіпливою лише доти, доки в гру не вступають кінці рядків у Windows. За автоматичного перетворення кінців рядків файли в робочому каталозі можуть містити інші байти, ніж ті самі файли, збережені в репозиторії. Порівняння контрольних сум тоді повідомляє про зміни там, де йдеться лише про запис на диску. А коли скрипт читає прямо з робочої теки, до пакунка легко потрапляють і незафіксовані правки.</p>
 <p>Оновлений скрипт зводить задане посилання Git до конкретного коміту, створює з нього тимчасовий знімок командою <code>git archive</code> і лише з цього знімка обчислює контрольні суми та збирає пакунок. Типово береться <code>HEAD</code>. Незбережені зміни в робочому дереві викликають попередження, але до пакунка не потрапляють.</p>
-<p>Проте одна межа залишається: попередні перевірки досі читають робочий каталог. Тож зміна робить відтворюваним саме пакування, а не ще весь процес випуску. Цей запис описує виправлення, збережене в репозиторії, а не підтверджене бойове розгортання.</p>
+<p>Проте одна межа залишається: попередні перевірки досі читають робочий каталог. Тож зміна робить відтворюваним саме пакування, а ще не весь процес випуску. Цей запис описує виправлення, збережене в репозиторії, а не підтверджене бойове розгортання.</p>
 <p>Саме в цьому розмежуванні й полягає урок. Коли ви кажете «ми розгорнули коміт X», чи можете показати, що завантажені байти прийшли саме з X, а не з того, що випадково лишилося на комп’ютері?</p>
 <p><em>Особистий досвід із розробки програмного забезпечення, не клінічна порада. Назва Solmera-34K є вигаданим замінником назви вебпроєкту.</em></p>
 
