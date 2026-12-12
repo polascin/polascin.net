@@ -2573,10 +2573,16 @@ a.lang-chip {
   }
 }
 
+.martinus-banners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  margin-block: var(--spacing-md);
+}
+
 .martinus-banner-container {
   width: min(100%, 300px);
   aspect-ratio: 1;
-  margin-block: var(--spacing-md);
 }
 
 .martinus-banner {

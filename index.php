@@ -175,8 +175,13 @@ $canonicalUrl = absoluteLangUrl($lang, 'index.php');
         <h2 id="marza-title">Marža z krvi</h2>
         <h3><?= te('home.marza_subtitle') ?></h3>
         <p><?= te('home.marza_text') ?></p>
-        <div class="martinus-banner-container">
-          <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4304111&amp;brand_id=1&amp;z=H8DMXS&amp;color=violet&amp;show_price=0&amp;size=square" title="Marža z krvi: Martinus" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
+        <div class="martinus-banners">
+          <div class="martinus-banner-container">
+            <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4304111&amp;brand_id=1&amp;z=H8DMXS&amp;color=violet&amp;show_price=0&amp;size=square" title="Marža z krvi, e-kniha: Martinus" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
+          </div>
+          <div class="martinus-banner-container">
+            <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4471909&amp;brand_id=1&amp;z=H8DMXS&amp;color=orange&amp;show_price=0&amp;size=square" title="Marža z krvi, tlačená kniha: Martinus" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
+          </div>
         </div>
         <script src="js/responsive-banner.js?v=<?= htmlspecialchars(assetVersion('js/responsive-banner.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
         <div class="about-actions">
