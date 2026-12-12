@@ -1127,6 +1127,12 @@ function applySchemaMigrations(PDO $pdo): void {
                 __DIR__ . '/content/articles/suhlas-ktory-sa-da-vziat-spat.php'
             );
         },
+        '2026121204_last_visit_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile(
+                $pdo,
+                __DIR__ . '/content/articles/posledna-navsteva-sa-pozna-spatne.php'
+            );
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
