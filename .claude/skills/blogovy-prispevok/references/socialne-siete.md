@@ -97,3 +97,13 @@ Slug `najuzitocnejsia-ai-kreslila-mapu`, kanonická URL `https://polascin.net/ar
 Poznámky k postupu: na X po prvom kliknutí na Uverejniť vyskočí pripomienka popisu obrázka a príspevok sa medzitým odošle, pred ďalším pokusom over profil. Na Threads sa URL písaná po znakoch zalinkuje len po `/article`; riadok s URL označ a vlož celý naraz (`insertText`), nesprávnu kartu náhľadu zavri a prilož JPEG.
 
 K tomuto slugu už nezakladaj príspevok na žiadnej zo štyroch sietí.
+
+## Overené publikovanie 12. decembra 2026
+
+Všetko cez Claude in Chrome (Browser 1) v prihlásenej relácii, každý príspevok s ilustráciou (X a Threads priložený OG JPEG, Facebook a LinkedIn náhľad z URL):
+
+- `otaznik-za-machom`: X https://x.com/polascin/status/2131824039702442036 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid02jTvDKiftHzin268vMYhFqAqosfZsMAJVuFJwC612fq8YoZKwvQuzJYXH2QvnsNVPl · LinkedIn na profile (URN sa z DOM nedal prečítať) · Threads https://www.threads.com/@lubomirpolascin/post/Dg3AILFCBNJ
+- `suhlas-ktory-sa-da-vziat-spat`: X https://x.com/polascin/status/2131852628590268431 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid023tDJpg2YsuPAPS2gohvkSkMQ1hEH86pgj7WLQr94fDiAJjKPGM3qL4wPUQPpBS5gl · LinkedIn na profile · Threads https://www.threads.com/@lubomirpolascin/post/Dg3MgpVCMYO
+- `posledna-navsteva-sa-pozna-spatne`: X https://x.com/polascin/status/2131855469429801361 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid0wSVhRuggA8HHCcn5NCVc6mkkFb4wCmFzYyaU33GYHioNCZQSny29Q7w9LxusXPoul · LinkedIn na profile · Threads https://www.threads.com/@lubomirpolascin/post/Dg3OCkkCOFM
+
+K týmto trom slugom už nezakladaj príspevok na žiadnej zo štyroch sietí. Poznámky: Facebook a LinkedIn ukazujú v náhľade anglický `og:title`, lebo web pre kanonickú URL volí jazyk podľa `Accept-Language` crawlera. Na Facebooku vkladanie celého textu cez `insertText` zlúčilo odseky a pri opakovaní zdvojilo text; spoľahlivé je písať odsek, dvakrát Enter a URL vložiť naraz cez `insertText`, čistiť cez Ctrl+A a Delete.
