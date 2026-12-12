@@ -1109,6 +1109,12 @@ function applySchemaMigrations(PDO $pdo): void {
             refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/nasadzuj-commit-nie-notebook.php');
             refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/milnik-vydania-ktory-si-nikto-nefoti.php');
         },
+        '2026121201_kierkegaard_stillness_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile(
+                $pdo,
+                __DIR__ . '/content/articles/ticho-ktore-si-nedame-sami.php'
+            );
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
