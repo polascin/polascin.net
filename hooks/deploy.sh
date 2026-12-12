@@ -384,12 +384,21 @@ echo "[deploy] Overujem vzdialený cieľový adresár..."
 ssh_idempotent "test -d '${REMOTE_PATH}'"
 
 if [[ $TRANSPORT == rsync ]]; then
+	# Hosting zatvára druhé SSH spojenie tesne po prvom a raz nechal rsync
+	# visieť 20 minút bez prenosu (2026-12-12). rsync je idempotentný, preto
+	# sa opakuje po pauze; --timeout ukončí zaseknutý prenos.
 	echo "[deploy] Spúšťam rsync..."
-	rsync -avz --delete-delay \
-		--exclude-from=.deployignore \
-		-e "$RSYNC_RSH" \
-		./ \
-		"${SSH_SPEC}:${REMOTE_PATH}/"
+	for rsync_attempt in 1 2 3; do
+		sleep 10
+		rsync -avz --delete-delay --timeout=120 \
+			--exclude-from=.deployignore \
+			-e "$RSYNC_RSH" \
+			./ \
+			"${SSH_SPEC}:${REMOTE_PATH}/" && break
+		((rsync_attempt < 3)) || fail "rsync zlyhal ani po 3 pokusoch."
+		echo "[deploy] rsync zlyhal (pokus ${rsync_attempt}/3), opakujem o 30 s..." >&2
+		sleep 30
+	done
 else
 	# Nasadzuje sa iba commitnutý HEAD, preto necommitnutá zmena nesmie
 	# zostať potichu bokom.
