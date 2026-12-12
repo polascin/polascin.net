@@ -387,10 +387,18 @@ if [[ $TRANSPORT == rsync ]]; then
 	# Hosting zatvára druhé SSH spojenie tesne po prvom a raz nechal rsync
 	# visieť 20 minút bez prenosu (2026-12-12). rsync je idempotentný, preto
 	# sa opakuje po pauze; --timeout ukončí zaseknutý prenos.
+	# macOS nemá timeout v základe (coreutils ho dodáva ako gtimeout).
+	RSYNC_GUARD=()
+	if command -v timeout >/dev/null 2>&1; then
+		RSYNC_GUARD=(timeout 900)
+	elif command -v gtimeout >/dev/null 2>&1; then
+		RSYNC_GUARD=(gtimeout 900)
+	fi
 	echo "[deploy] Spúšťam rsync..."
 	for rsync_attempt in 1 2 3; do
 		sleep 10
-		rsync -avz --delete-delay --timeout=120 \
+		# Vonkajší limit chráni aj pred zaseknutím ešte pred štartom rsync na serveri.
+		${RSYNC_GUARD[@]+"${RSYNC_GUARD[@]}"} rsync -avz --delete-delay --timeout=120 \
 			--exclude-from=.deployignore \
 			-e "$RSYNC_RSH" \
 			./ \

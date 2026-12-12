@@ -233,6 +233,32 @@ Overenie cieľa, rsync na serveri a čistenie súborov určených iba pre repozi
 sa pri zlyhaní SSH (hosting občas zruší spojenie pri výmene kľúčov) opakujú až
 trikrát po 15 s. Kroky so vstupom zo stdin sa neopakujú.
 
+### Prerušené SSH spojenie pri nasadení
+
+Server `shell.r1.websupport.sk` prerušovane zatvára nové SSH spojenia ešte
+pred výmenou kľúčov (`Connection closed by <IP> port 26650`, rsync kód 12,
+SSH kód 255). Stáva sa to pri spojení otvorenom hneď po skončení
+predchádzajúceho: 12. 12. 2026 takto trikrát padol krok nasledujúci po
+inom SSH kroku, ale rsync po 10 s pauze prešiel na prvý pokus. Presné
+pravidlo hostingu nie je zdokumentované; tri rýchle krátke spojenia za sebou
+pri ručnom teste prešli, takže ide o prerušovaný limit, nie pevné pravidlo. Raz pritom rsync
+visel 20 minút bez prenosu, hoci spojenie odpovedalo na keepalive.
+
+Skript sa bráni takto: pred rsyncom čaká 10 s, rsync má `--timeout=120`
+a vonkajší `timeout 900` (na macOS `gtimeout`, ak je nainštalovaný) a opakuje sa až trikrát po 30 s. Rsync je
+idempotentný a `--delete-delay` maže až na konci úspešného prenosu, takže
+prerušený pokus nenechá web v polovičnom stave mazania.
+
+Pri ručnej práci:
+
+- Počas nasadenia neotváraj k `websupport` ďalšie SSH spojenie (diagnostika,
+  `git push websupport`). Súbežné spojenie zvyšuje riziko odmietnutia.
+- Ak nasadenie nevypíše nič dlhšie ako 3 minúty, ukonči ho a spusti znova.
+  Skript je bezpečné opakovať.
+- `ControlMaster` (zdieľanie jedného SSH spojenia) v Git Bash na Windows
+  nefunguje (`mux_client_request_session: ... Connection reset`), preto ho
+  skript nepoužíva.
+
 ## Databázová schéma a env.ini
 
 GitHub Actions aj `hooks/deploy.sh --migrate` automaticky spustia `setup_db.php` na serveri po súborovom deploye.
