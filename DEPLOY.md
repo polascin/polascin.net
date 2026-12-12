@@ -237,11 +237,13 @@ trikrát po 15 s. Kroky so vstupom zo stdin sa neopakujú.
 
 Server `shell.r1.websupport.sk` prerušovane zatvára nové SSH spojenia ešte
 pred výmenou kľúčov (`Connection closed by <IP> port 26650`, rsync kód 12,
-SSH kód 255). Stáva sa to pri spojení otvorenom hneď po skončení
-predchádzajúceho: 12. 12. 2026 takto trikrát padol krok nasledujúci po
-inom SSH kroku, ale rsync po 10 s pauze prešiel na prvý pokus. Presné
-pravidlo hostingu nie je zdokumentované; tri rýchle krátke spojenia za sebou
-pri ručnom teste prešli, takže ide o prerušovaný limit, nie pevné pravidlo. Raz pritom rsync
+SSH kód 255). Najčastejšie sa to stáva pri spojení otvorenom hneď po
+skončení predchádzajúceho: 12. 12. 2026 takto trikrát padol krok
+nasledujúci po inom SSH kroku, ale rsync po 10 s pauze prešiel na prvý
+pokus. V ten istý večer však padol aj `git push websupport` minúty po
+poslednom spojení a tri rýchle krátke spojenia pri ručnom teste prešli.
+Presné pravidlo hostingu nie je zdokumentované. Ide o prerušovaný limit,
+na ktorý pomáha pauza a opakovanie, nie o pevné pravidlo. Raz pritom rsync
 visel 20 minút bez prenosu, hoci spojenie odpovedalo na keepalive.
 
 Skript sa bráni takto: pred rsyncom čaká 10 s, rsync má `--timeout=120`
