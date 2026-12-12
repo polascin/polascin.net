@@ -159,6 +159,7 @@ const EXPECTED_MIGRATIONS = [
     '2026121004_three_essays_polish',
     '2026121201_kierkegaard_stillness_article',
     '2026121202_mach_question_mark_article',
+    '2026121203_genetic_consent_article',
 ];
 
 /** Očakávané tabuľky. Zhodu s `setup_db.php` stráži test v `tests/run.php`. */
