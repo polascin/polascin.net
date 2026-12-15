@@ -161,6 +161,7 @@ const EXPECTED_MIGRATIONS = [
     '2026121202_mach_question_mark_article',
     '2026121203_genetic_consent_article',
     '2026121204_last_visit_article',
+    '2026121501_ai_history_article',
 ];
 
 /** Očakávané tabuľky. Zhodu s `setup_db.php` stráži test v `tests/run.php`. */
