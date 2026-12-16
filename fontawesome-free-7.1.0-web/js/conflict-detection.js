@@ -793,12 +793,12 @@
   function conflictDetection() {
     var report$$1 = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : function () {};
     var nodesTested = {
-      conflict: {},
-      noConflict: {}
+      conflict: Object.create(null),
+      noConflict: Object.create(null)
     };
     WINDOW.onmessage = function (e) {
       if (WINDOW.location.origin === 'file://' || e.origin === WINDOW.location.origin) {
-        if (e && e.data) {
+        if (e && e.data && typeof e.data.md5 === 'string' && /^[a-f0-9]{32}$/.test(e.data.md5)) {
           if (e.data.type === 'fontawesome-conflict') {
             nodesTested.conflict[e.data.md5] = e.data;
           } else if (e.data.type === 'no-conflict') {

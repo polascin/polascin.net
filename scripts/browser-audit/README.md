@@ -37,8 +37,8 @@ npm run banner     # koľko okna zakrýva cookie banner (limit LIMIT=50 %)
 
 Každý skript vypíše súhrn po slovensky a skončí kódom 0 (bez nálezov) alebo 1
 (nálezy). Podrobné výstupy (JSON, pri pixelových meraniach aj snímky) idú do
-priečinka `AUDIT_OUT`, predvolene `polascin-browser-audit` v dočasnom priečinku
-systému.
+priečinka `AUDIT_OUT`, ak ho nastavíte na vlastný dôveryhodný priečinok.
+Inak každý beh vytvorí nový súkromný dočasný priečinok a vypíše jeho cestu.
 
 ## Nastavenie cez premenné prostredia
 

@@ -166,8 +166,11 @@ function queryCacheKey(string $sql, array $params = []): string {
  * @return mixed
  */
 function queryCacheGet(string $key): mixed {
+    if (preg_match('/^q_[a-f0-9]{64}$/D', $key) !== 1) {
+        return null;
+    }
     $file = queryCacheDir() . '/' . $key . '.cache';
-    if (!is_file($file)) {
+    if (is_link($file) || !is_file($file)) {
         return null;
     }
     $mtime = @filemtime($file);
@@ -179,37 +182,29 @@ function queryCacheGet(string $key): mixed {
     if ($data === false) {
         return null;
     }
-    // Cache ukladá len skaláry a polia. allowed_classes=>false stále môže
-    // vrátiť __PHP_Incomplete_Class, preto objekty dodatočne odmietame.
-    $result = @unserialize($data, ['allowed_classes' => false]);
-    if ($result === false && $data !== 'b:0;') {
-        return null;
-    }
-    if (is_object($result)) {
-        @unlink($file);
-        return null;
-    }
-    return $result;
+    // Poškodené záznamy aj starý formát PHP sa obnovia z databázy.
+    return json_decode($data, true, 64);
 }
 
 /**
  * Uloží hodnotu do cache.
  *
- * Cache je určená len pre skaláre a polia (pozri queryCacheGet). Objekty a
- * resource by sa serializovali do krehkého stavu a pri čítaní by sa aj tak
- * zahodili; sem ich preto vôbec nezapisujeme (Beh #96).
+ * Cache je určená len pre skaláre a polia.
  *
  * @param mixed $value
  */
 function queryCacheSet(string $key, mixed $value): void {
-    if (is_object($value) || is_resource($value)) {
+    if (preg_match('/^q_[a-f0-9]{64}$/D', $key) !== 1 || is_object($value) || is_resource($value)) {
         return;
     }
     if (is_array($value) && !queryCacheArrayIsScalarTree($value)) {
         return;
     }
     $file = queryCacheDir() . '/' . $key . '.cache';
-    @file_put_contents($file, serialize($value), LOCK_EX);
+    $data = json_encode($value, JSON_PRESERVE_ZERO_FRACTION, 64);
+    if ($data !== false && !is_link($file)) {
+        @file_put_contents($file, $data, LOCK_EX);
+    }
 }
 
 /**

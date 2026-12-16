@@ -1,0 +1,21 @@
+{
+  "admin_articles.php:tainted-filename:136:41034108d8ce233dbd2b99c224005a559ba8e0c19ab97f69a989cf476672d2b8": "normalizeArticleCoverPath restricts the directory, filename and extension.",
+  "article.php:tainted-filename:84:e8d5b63f1f67395a640660532bd716b6ce759dc729706aba3b7890decc467ac9": "Cover paths are normalized. HTML comes from escaping helpers or sanitizeHtmlContent.",
+  "article.php:echoed-request:141:e8d5b63f1f67395a640660532bd716b6ce759dc729706aba3b7890decc467ac9": "Cover paths are normalized. HTML comes from escaping helpers or sanitizeHtmlContent.",
+  "article.php:echoed-request:147:e8d5b63f1f67395a640660532bd716b6ce759dc729706aba3b7890decc467ac9": "Cover paths are normalized. HTML comes from escaping helpers or sanitizeHtmlContent.",
+  "article.php:echoed-request:150:e8d5b63f1f67395a640660532bd716b6ce759dc729706aba3b7890decc467ac9": "Cover paths are normalized. HTML comes from escaping helpers or sanitizeHtmlContent.",
+  "articles.php:echoed-request:69:78c89421559af5529b8b04e3ec52aacae2a68b297052258d1f01819b8cad41c9": "articleCoverHtml and articleTimeHtml escape dynamic values.",
+  "articles.php:echoed-request:71:78c89421559af5529b8b04e3ec52aacae2a68b297052258d1f01819b8cad41c9": "articleCoverHtml and articleTimeHtml escape dynamic values.",
+  "footer.php:tainted-filename:39:710ffed4a1aa93856c1ea82d78c558cf7f69a72664a04f32cede21a7c30baefe": "SCRIPT_FILENAME is the server-selected PHP entry point, used only for its timestamp.",
+  "helpers.php:unlink-use:178:ad13e64750deb9c07cbd530f800c0c5fc50ca4c490902f1d40c2c385597681eb": "Cleanup of hashed cache entries, failed uploads or validated library paths.",
+  "helpers.php:unlink-use:235:ad13e64750deb9c07cbd530f800c0c5fc50ca4c490902f1d40c2c385597681eb": "Cleanup of hashed cache entries, failed uploads or validated library paths.",
+  "helpers.php:unlink-use:1693:ad13e64750deb9c07cbd530f800c0c5fc50ca4c490902f1d40c2c385597681eb": "Cleanup of hashed cache entries, failed uploads or validated library paths.",
+  "helpers.php:unlink-use:1698:ad13e64750deb9c07cbd530f800c0c5fc50ca4c490902f1d40c2c385597681eb": "Cleanup of hashed cache entries, failed uploads or validated library paths.",
+  "helpers.php:unlink-use:1786:ad13e64750deb9c07cbd530f800c0c5fc50ca4c490902f1d40c2c385597681eb": "Cleanup of hashed cache entries, failed uploads or validated library paths.",
+  "library.php:echoed-request:114:a4e0a14e8a24ac8c443da8c83f4a75b0fd7ae5cc64f66b4d62ba9066d6e28344": "te escapes text. libraryReadableHtml sanitizes HTML and renders escaped text.",
+  "library.php:echoed-request:129:a4e0a14e8a24ac8c443da8c83f4a75b0fd7ae5cc64f66b4d62ba9066d6e28344": "te escapes text. libraryReadableHtml sanitizes HTML and renders escaped text.",
+  "library_file.php:tainted-filename:45:cb35cb193158fb168754fd94f643afacd1cfc09350ce406c6b91c0304816e0aa": "libraryLoadWork checks realpath containment and excludes symbolic links.",
+  "tests/run.php:unlink-use:2245:b5f1a9d10d54d0522a361f45b72f1750bcae4eec1e92c6667e968430bbf90b67": "Cleanup of temporary test fixtures only.",
+  "tests/run.php:unlink-use:3179:b5f1a9d10d54d0522a361f45b72f1750bcae4eec1e92c6667e968430bbf90b67": "Cleanup of temporary test fixtures only.",
+  "tests/run.php:unlink-use:3728:b5f1a9d10d54d0522a361f45b72f1750bcae4eec1e92c6667e968430bbf90b67": "Cleanup of temporary test fixtures only."
+}

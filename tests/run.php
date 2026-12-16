@@ -3709,27 +3709,25 @@ foreach (array_keys(appLanguages()) as $totpExpiredLang) {
         "login.error_totp_expired musí existovať v jazyku {$totpExpiredLang}"
     );
 }
-$helpersCacheSource = (string) file_get_contents(dirname(__DIR__) . '/helpers.php');
-expectTrue(
-    str_contains($helpersCacheSource, "unserialize(\$data, ['allowed_classes' => false])")
-        && str_contains($helpersCacheSource, 'is_object($result)')
-        && preg_match(
-            '/unserialize\(\$data, \[\'allowed_classes\' => false\]\)[\s\S]*?is_object\(\$result\)[\s\S]*?@unlink\(\$file\)/s',
-            $helpersCacheSource
-        ) === 1
-        && !preg_match('/@unserialize\(\$data\);/', $helpersCacheSource),
-    'queryCacheGet musí odmietnuť objekty aj __PHP_Incomplete_Class po unserialize'
-);
-expectTrue(
-    str_contains($helpersCacheSource, 'function queryCacheSet')
-        && str_contains($helpersCacheSource, 'is_object($value)')
-        && str_contains($helpersCacheSource, 'queryCacheArrayIsScalarTree')
-        && preg_match(
-            '/function queryCacheSet[\s\S]*?is_object\(\$value\)[\s\S]*?queryCacheArrayIsScalarTree/s',
-            $helpersCacheSource
-        ) === 1,
-    'queryCacheSet nesmie serializovať objekty ani polia s objektmi (Beh #96)'
-);
+$testKey = queryCacheKey('cache-test', [bin2hex(random_bytes(16))]);
+$testCache = queryCacheDir() . '/' . $testKey . '.cache';
+try {
+    foreach ([0, false, 1.0, [['title' => 'Článok', 'image' => null]]] as $sample) {
+        queryCacheSet($testKey, $sample);
+        expectTrue(queryCacheGet($testKey) === $sample, 'Cache musí zachovať hodnoty aj ich typy');
+    }
+    queryCacheSet($testKey, [['item' => new stdClass()]]);
+    expectTrue(queryCacheGet($testKey) === $sample, 'Cache nesmie zapísať vnorený objekt');
+    expectTrue(queryCacheGet('../cache/' . $testKey) === null, 'Kľúč cache nesmie obsahovať cestu');
+    foreach ([serialize([new stdClass()]), serialize(42), '{"broken":'] as $invalid) {
+        file_put_contents($testCache, $invalid);
+        expectTrue(queryCacheGet($testKey) === null, 'Cache musí odmietnuť staré aj poškodené záznamy');
+    }
+} finally {
+    if (is_file($testCache)) {
+        unlink($testCache);
+    }
+}
 $authRedirectSource = (string) file_get_contents(dirname(__DIR__) . '/auth.php');
 expectTrue(
     substr_count(

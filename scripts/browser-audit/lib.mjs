@@ -49,8 +49,9 @@ export const LANGS = [
 ];
 // Výstupy (JSON, snímky) idú mimo repozitára.
 export const OUT =
-  process.env.AUDIT_OUT || path.join(os.tmpdir(), "polascin-browser-audit");
-fs.mkdirSync(OUT, { recursive: true });
+  process.env.AUDIT_OUT || fs.mkdtempSync(path.join(os.tmpdir(), "polascin-browser-audit-"));
+if (process.env.AUDIT_OUT) fs.mkdirSync(OUT, { recursive: true, mode: 0o700 });
+console.error("Výstupy auditu:", OUT);
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
