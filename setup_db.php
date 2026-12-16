@@ -1139,6 +1139,15 @@ function applySchemaMigrations(PDO $pdo): void {
                 __DIR__ . '/content/articles/na-co-sa-neopytal.php'
             );
         },
+        '2026121601_referral_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/kto-sa-ozve-pacientovi.php');
+        },
+        '2026121602_frames_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/dva-prazdne-ramy.php');
+        },
+        '2026121603_edition_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/druha-kniha-v-kosiku.php');
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
