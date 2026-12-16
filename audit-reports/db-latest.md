@@ -1,6 +1,6 @@
 # Kontrola produkčnej databázy: polascin.net
 
-Generované: 2026-12-15 21:37:01 CET  
+Generované: 2026-12-16 21:37:01 CET  
 Server: `MariaDB 11.4.x`  
 Režim: read-only transakcia, iba `SELECT`/`SHOW`
 
@@ -18,14 +18,14 @@ Bez nálezov: schéma, migrácie, indexy, účty aj retencia sú v očakávanom 
 
 | Tabuľka | Engine | Collation | Riadkov (presne) |
 | --- | --- | --- | --- |
-| `access_logs` | InnoDB | utf8mb4_unicode_ci | 126888 |
+| `access_logs` | InnoDB | utf8mb4_unicode_ci | 129973 |
 | `admin_audit_log` | InnoDB | utf8mb4_unicode_ci | 68 |
-| `articles` | InnoDB | utf8mb4_unicode_ci | 840 |
+| `articles` | InnoDB | utf8mb4_unicode_ci | 870 |
 | `contact_messages` | InnoDB | utf8mb4_unicode_ci | 20 |
 | `content_blocks` | InnoDB | utf8mb4_unicode_ci | 5 |
-| `form_rate_limit` | InnoDB | utf8mb4_unicode_ci | 10 |
+| `form_rate_limit` | InnoDB | utf8mb4_unicode_ci | 4 |
 | `newsletter_subscribers` | InnoDB | utf8mb4_unicode_ci | 0 |
-| `schema_migrations` | InnoDB | utf8mb4_unicode_ci | 123 |
+| `schema_migrations` | InnoDB | utf8mb4_unicode_ci | 126 |
 | `users` | InnoDB | utf8mb4_unicode_ci | 1 |
 
 ## Migrácie schémy
@@ -153,6 +153,9 @@ Bez nálezov: schéma, migrácie, indexy, účty aj retencia sú v očakávanom 
 - ✅ `2026121203_genetic_consent_article`: 2026-12-12 20:14:43
 - ✅ `2026121204_last_visit_article`: 2026-12-12 21:48:55
 - ✅ `2026121501_ai_history_article`: 2026-12-15 13:13:24
+- ✅ `2026121601_referral_article`: 2026-12-16 15:31:19
+- ✅ `2026121602_frames_article`: 2026-12-16 15:31:19
+- ✅ `2026121603_edition_article`: 2026-12-16 15:31:19
 
 ## Indexy strážené migráciou
 
@@ -168,18 +171,18 @@ Bez nálezov: schéma, migrácie, indexy, účty aj retencia sú v očakávanom 
 
 ## Obsah a jazyky
 
-- Publikovaných článkov: 840
+- Publikovaných článkov: 870
 - Články podľa jazyka:
-  - `cs`: 84
-  - `de`: 84
-  - `en`: 84
-  - `es`: 84
-  - `fr`: 84
-  - `hu`: 84
-  - `it`: 84
-  - `pl`: 84
-  - `sk`: 84
-  - `uk`: 84
+  - `cs`: 87
+  - `de`: 87
+  - `en`: 87
+  - `es`: 87
+  - `fr`: 87
+  - `hu`: 87
+  - `it`: 87
+  - `pl`: 87
+  - `sk`: 87
+  - `uk`: 87
 - Obsahové bloky podľa jazyka:
   - `sk`: 5
 
@@ -190,11 +193,11 @@ Kontaktné správy: **180 dní**; nepotvrdený newsletter: **72 hodín**; admini
 
 | Tabuľka | Riadkov | Najstarší záznam | Vek (dní) |
 | --- | --- | --- | --- |
-| `access_logs` | 126888 | 2026-09-16 21:30:12 | 90 |
-| `contact_messages` | 20 | 2026-11-15 17:54:14 | 30 |
+| `access_logs` | 129973 | 2026-09-17 21:36:22 | 90 |
+| `contact_messages` | 20 | 2026-11-15 17:54:14 | 31 |
 | `newsletter_subscribers` | 0 | - | - |
-| `admin_audit_log` | 68 | 2026-09-11 19:22:06 | 95 |
-| `form_rate_limit` | 10 | 2026-12-13 21:17:28 | 2 |
+| `admin_audit_log` | 68 | 2026-09-11 19:22:06 | 96 |
+| `form_rate_limit` | 4 | 2026-12-15 14:56:56 | 1 |
 
 Kontaktné správy: **0** vybavených, **20** nevybavených
 (z toho **1** nevybavených dlhšie ako 30 dní, **0** správ prekročilo retenčnú lehotu 180 dní).
