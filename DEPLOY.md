@@ -202,64 +202,61 @@ Ak nepoužiješ explicitný `known_hosts` súbor, lokálny skript predvolene pou
 
 Z rootu repozitára:
 
-Ak na stroji chýba `rsync` (Git Bash na Windows), skript v režime `archive`
-rozbalí `git archive` priamo z `~/git/polascin.net.git` na serveri (ak už
-má commit z `git push websupport main`), prípadne prenesie `git archive HEAD`
-cez SSH do dočasného adresára v `private/`, a `rsync` spustí na serveri
-s porovnaním obsahu (`-c`). Nasadzuje sa iba commitnutý stav; necommitnuté
-zmeny skript odmietne. V tomto režime `--dry-run` naozaj porovná server
-s HEAD a vypíše, čo by sa zmenilo, bez zásahu do web rootu.
+Pre alias `websupport` volí skript pri bežnom nasadení režim `mirror`.
+Vyžaduje čistú lokálnu vetvu `main` a rovnaký commit na serveri.
+Z koreňa repozitára v Git Bash možno aj Git spustiť s rovnakou ochranou
+pred dočasným odmietnutím SSH bez zmeny konfigurácie počítača.
 
 ```bash
-# Náhľad zmien (v režime archive porovnanie so serverom)
-hooks/deploy.sh --dry-run
-
-# Skutočný deploy (iba súbory)
-hooks/deploy.sh
-
-# Deploy + automatické spustenie setup_db.php na serveri
-hooks/deploy.sh --migrate
+git -c core.sshCommand="bash hooks/websupport-ssh.sh" pull --ff-only websupport main
+# Po testoch a commite
+git -c core.sshCommand="bash hooks/websupport-ssh.sh" push websupport main
+git push origin main
+bash hooks/deploy.sh --dry-run
+bash hooks/deploy.sh
+# Pri novej migrácii použite namiesto posledného príkazu
+# bash hooks/deploy.sh --migrate
 ```
 
-Po nasadení skript overí produkciu: kľúčové stránky musia vrátiť 200, interné
-súbory 403 alebo 404, detail prvého článku zo sitemapy 200, domovská stránka
-musí niesť bezpečnostné hlavičky a CSP s nonce bez `'unsafe-inline'`. Pri
-odpovedi 429 (limit hostingu na IP) curl požiadavku zopakuje po 10 s. Pri chybe
-skončí nenulovým kódom. Samotné overenie bez nasadenia: `hooks/deploy.sh --smoke-only`.
+Jediná relácia SSH overí cieľ a pod zámkom `private/ops.lock` porovná
+revíziu so serverovou vetvou. Archív vytvorí z konkrétneho commitu
+v `~/git/polascin.net.git`. Dočasný priečinok je mimo webu. Server overí
+syntax `deploy_info.php`. Rsync porovnáva obsah súborov a rešpektuje
+`.deployignore`. Náhľad vypíše rozdiely bez zmeny webu. Pri skutočnom
+nasadení prebehne aj čistenie a prípadná migrácia v tej istej relácii.
+Čakanie na zámok aj samotný rsync majú samostatný limit 900 sekúnd.
 
-Pred prenosom skript overí syntax vygenerovaného `deploy_info.php` cez `php -l`;
-pätička ho načítava na každej stránke, preto sa chybný súbor nenasadí.
-Overenie cieľa, rsync na serveri a čistenie súborov určených iba pre repozitár
-sa pri zlyhaní SSH (hosting občas zruší spojenie pri výmene kľúčov) opakujú až
-trikrát po 15 s. Kroky so vstupom zo stdin sa neopakujú.
+Pri prvotnom prenose konfigurácie alebo hesla správcu ostávajú pôvodné
+režimy `POLASCIN_DEPLOY_TRANSPORT=rsync` a `archive`. Prvý v režime
+náhľadu len vypíše príkaz. Druhý porovná obsah na serveri a dokáže preniesť
+aj lokálny archív. Pri nezhode revízií v režime mirror najprv skontrolujte
+obe vetvy. Skript vtedy sám neprepne na iný režim.
+
+Po nasadení skript overí kľúčové stránky, neprístupnosť interných súborov,
+detail článku, CSP s nonce a bezpečnostné hlavičky. Samostatné overenie
+spustí `bash hooks/deploy.sh --smoke-only`.
 
 ### Prerušené SSH spojenie pri nasadení
 
-Server `shell.r1.websupport.sk` prerušovane zatvára nové SSH spojenia ešte
-pred výmenou kľúčov (`Connection closed by <IP> port 26650`, rsync kód 12,
-SSH kód 255). Najčastejšie sa to stáva pri spojení otvorenom hneď po
-skončení predchádzajúceho: 12. 12. 2026 takto trikrát padol krok
-nasledujúci po inom SSH kroku, ale rsync po 10 s pauze prešiel na prvý
-pokus. V ten istý večer však padol aj `git push websupport` minúty po
-poslednom spojení a tri rýchle krátke spojenia pri ručnom teste prešli.
-Presné pravidlo hostingu nie je zdokumentované. Ide o prerušovaný limit,
-na ktorý pomáha pauza a opakovanie, nie o pevné pravidlo. Raz pritom rsync
-visel 20 minút bez prenosu, hoci spojenie odpovedalo na keepalive.
+Dňa 16. 12. 2026 sa pri troch z ôsmich postupných pokusov cez alias
+`websupport` spojenie TCP nadviazalo, ale server ešte pred výmenou kľúčov
+poslal `Exceeded MaxStartups`. Stalo sa to s OpenSSH vo Windows aj v Git
+Bash. Tá istá adresa prijala aj úspešné prihlásenia. Odmietnutie nastalo
+aj po 18 sekundách pokoja. Pevná pauza preto nezaručuje úspech.
 
-Skript sa bráni takto: pred rsyncom čaká 10 s, rsync má `--timeout=120`
-a vonkajší `timeout 900` (na macOS `gtimeout`, ak je nainštalovaný) a opakuje sa až trikrát po 30 s. Rsync je
-idempotentný a `--delete-delay` maže až na konci úspešného prenosu, takže
-prerušený pokus nenechá web v polovičnom stave mazania.
+[OpenSSH MaxStartups](https://man.openbsd.org/sshd_config#MaxStartups)
+obmedzuje súbežné spojenia čakajúce na autentifikáciu. Konkrétny limit a
+zaťaženie pozná prevádzkovateľ. Klient nemení IP adresy, kľúče ani politiku
+overovania hostiteľa. `hooks/websupport-ssh.sh` vyhodnocuje diagnostiku
+OpenSSH oddelene od výstupu serverového príkazu. Dočasný záznam po behu
+odstráni. Iba pri tomto odmietnutí pred prihlásením skúsi spojenie znova,
+najviac šesť pokusov spolu, s pauzami 3, 6, 12, 24 a 48 sekúnd plus náhodne
+0 až 3 sekundy. Overenie správania bez siete spustí `bash tests/websupport-ssh.sh`.
 
-Pri ručnej práci:
-
-- Počas nasadenia neotváraj k `websupport` ďalšie SSH spojenie (diagnostika,
-  `git push websupport`). Súbežné spojenie zvyšuje riziko odmietnutia.
-- Ak nasadenie nevypíše nič dlhšie ako 3 minúty, ukonči ho a spusti znova.
-  Skript je bezpečné opakovať.
-- `ControlMaster` (zdieľanie jedného SSH spojenia) v Git Bash na Windows
-  nefunguje (`mux_client_request_session: ... Connection reset`), preto ho
-  skript nepoužíva.
+Chyba kľúča, vzdialeného príkazu alebo prerušenie po prihlásení sa v režime
+mirror automaticky neopakuje. Vtedy najprv overte stav nasadenia a migrácie.
+Počas nasadzovania nespúšťajte ďalšie spojenia na hosting. V Git Bash
+na Windows sa nepoužíva ControlMaster.
 
 ## Databázová schéma a env.ini
 

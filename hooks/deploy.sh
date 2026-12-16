@@ -10,10 +10,10 @@ Po nasadení skript overí produkciu (kľúčové stránky 200, interné súbory
 403/404, detail článku zo sitemapy). --smoke-only spustí iba toto overenie.
 
 Lokálny deploy polascin.net cez SSH, bez závislosti od GitHubu.
-Prenos: lokálny rsync, alebo (keď rsync chýba, napr. Git Bash na Windows)
+Prenos: serverový Git (mirror), lokálny rsync, alebo (keď rsync chýba, napr. Git Bash na Windows)
 `git archive HEAD` cez SSH do dočasného adresára a rsync na serveri.
-Režim volí POLASCIN_DEPLOY_TRANSPORT=auto|rsync|archive (predvolene auto).
-V režime archive --dry-run vypíše zmeny, ktoré by nasadenie urobilo.
+Režim volí POLASCIN_DEPLOY_TRANSPORT=auto|mirror|rsync|archive (predvolene auto).
+V režimoch mirror a archive --dry-run vypíše zmeny, ktoré by nasadenie urobilo.
 Konfiguráciu načíta zo súboru ~/.config/polascin/deploy.env alebo z premenných
 prostredia (POLASCIN_DEPLOY_*). Cieľ môže odkazovať aj na host definovaný
 v ~/.ssh/config (cez POLASCIN_DEPLOY_TARGET).
@@ -313,15 +313,17 @@ unset _ssh_opt
 
 case "$TRANSPORT" in
 auto)
-	if command -v rsync >/dev/null 2>&1; then
+	if [[ $SSH_SPEC == websupport && -z ${POLASCIN_ENV_INI:-} && -z ${POLASCIN_ENV_INI_FILE:-} && -z ${POLASCIN_ADMIN_PASSWORD:-} ]]; then
+		TRANSPORT=mirror
+	elif command -v rsync >/dev/null 2>&1; then
 		TRANSPORT=rsync
 	else
 		TRANSPORT=archive
 	fi
 	;;
-rsync | archive) ;;
+mirror | rsync | archive) ;;
 *)
-	fail "POLASCIN_DEPLOY_TRANSPORT podporuje iba hodnoty 'auto', 'rsync' alebo 'archive'."
+	fail "POLASCIN_DEPLOY_TRANSPORT podporuje iba hodnoty 'auto', 'mirror', 'rsync' alebo 'archive'."
 	;;
 esac
 
@@ -380,11 +382,76 @@ if command -v php >/dev/null 2>&1; then
 	php -l deploy_info.php >/dev/null || fail "Vygenerovaný deploy_info.php nemá platnú syntax PHP."
 fi
 
+# Both paths remove the same legacy files. Send this function to the server.
+clean_repo_files() {
+	rm -rf -- .idea .agents scripts audit-reports
+	rm -f -- DEPLOY.md README.md .audit.md .doaudit.md .deployignore .gitignore .gitattributes env.ini.example hooks/deploy.sh hooks/deploy.env.example tests/run.php .github/workflows/deploy.yml .vscode/settings.json .vscode/tasks.json .vscode/extensions.json .claude/settings.json .trunk/trunk.yaml .trunk/configs/svgo.config.js .cursor/settings.json .cursor/rules/*.mdc
+	rmdir hooks tests .github/workflows .github .vscode .claude .trunk/configs .trunk .cursor/rules .cursor 2>/dev/null || true
+}
+
+# This function runs on WebSupport. All steps including migration share one lock.
+deploy_mirror() {
+	set -euo pipefail
+	local root=$1 env_path=$2 revision=$3 dry=$4 migrate=$5 metadata=$6
+	local repo="$HOME/git/polascin.net.git" private="${1%/*}/private"
+	local -a flags=(-rlpc --delete-delay)
+	[[ -d $root && $root -ef "$HOME/polascin.net/web" && -d $private && -d $repo ]] ||
+		{ echo '[deploy] Neplatný cieľ alebo chýbajúci repozitár.' >&2; return 1; }
+	exec 9>>"$private/ops.lock"
+	flock -w 900 9
+	if [[ $(git --git-dir="$repo" rev-parse --verify refs/heads/main) != "$revision" ]]; then
+		echo '[deploy] HEAD sa nezhoduje s main na WebSupport. Nasadenie zastavené.' >&2
+		return 1
+	fi
+	stage=$(mktemp -d "$private/deploy.XXXXXXXX")
+	trap 'rm -rf -- "$stage"' EXIT
+	umask 022
+	git --git-dir="$repo" archive --format=tar "$revision" | tar -xf - -C "$stage"
+	printf '%s' "$metadata" | base64 -d >"$stage/deploy_info.php"
+	php -l "$stage/deploy_info.php" >/dev/null
+	# mktemp creates a private directory. Do not copy its 0700 mode to the web root.
+	chmod --reference="$root" "$stage"
+	if ((dry)); then
+		flags+=(--dry-run --itemize-changes)
+		echo '[deploy] DRY-RUN: porovnávam obsah so serverom.'
+	fi
+	timeout 900 rsync "${flags[@]}" --exclude-from="$stage/.deployignore" "$stage/" "$root/"
+	if ((dry)); then
+		echo '[deploy] DRY-RUN hotový, web root sa nezmenil.'
+		return 0
+	fi
+	cd "$root"
+	clean_repo_files
+	if ((migrate)); then
+		echo '[deploy] Spúšťam setup_db.php na serveri...'
+		POLASCIN_ENV_PATH="$env_path" php setup_db.php
+		rm -f -- env.ini private/polascin.env.ini private/env.ini
+	fi
+}
+
+if [[ $TRANSPORT == mirror ]]; then
+	[[ -z ${POLASCIN_ENV_INI:-} && -z ${POLASCIN_ENV_INI_FILE:-} && -z ${POLASCIN_ADMIN_PASSWORD:-} ]] ||
+		fail "Na inicializáciu konfigurácie použite archive alebo rsync."
+	[[ $BRANCH == main && -z $(git status --porcelain --untracked-files=no) ]] ||
+		fail "Režim mirror vyžaduje čistú vetvu main."
+	metadata=$(base64 <deploy_info.php | tr -d '\r\n')
+	# The final call follows the complete function definitions. No secret is sent.
+	{
+		declare -f clean_repo_files deploy_mirror
+		printf 'deploy_mirror %q %q %q %q %q %q\n' "$REMOTE_PATH" "$REMOTE_ENV_PATH" "$(git rev-parse HEAD)" "$DRY_RUN" "$MIGRATE" "$metadata"
+	} | bash hooks/websupport-ssh.sh "${SSH_OPTS[@]}" "$SSH_SPEC" 'bash -s'
+	if ((!DRY_RUN)); then
+		smoke_check
+		echo "[deploy] Hotovo! (${TIMESTAMP}, ${BRANCH}@${COMMIT})"
+	fi
+	exit 0
+fi
+
 echo "[deploy] Overujem vzdialený cieľový adresár..."
 ssh_idempotent "test -d '${REMOTE_PATH}'"
 
 if [[ $TRANSPORT == rsync ]]; then
-	# Hosting zatvára druhé SSH spojenie tesne po prvom a raz nechal rsync
+	# Hosting občas odmietne nové SSH spojenie a raz nechal rsync
 	# visieť 20 minút bez prenosu (2026-12-12). rsync je idempotentný, preto
 	# sa opakuje po pauze; --timeout ukončí zaseknutý prenos.
 	# macOS nemá timeout v základe (coreutils ho dodáva ako gtimeout).
@@ -453,7 +520,7 @@ fi
 
 echo "[deploy] Odstraňujem staré súbory určené iba pre repozitár..."
 ssh_idempotent \
-	"set -eu; cd '${REMOTE_PATH}'; rm -rf -- .idea .agents scripts audit-reports; rm -f -- DEPLOY.md README.md .audit.md .doaudit.md .deployignore .gitignore .gitattributes env.ini.example hooks/deploy.sh hooks/deploy.env.example tests/run.php .github/workflows/deploy.yml .vscode/settings.json .vscode/tasks.json .vscode/extensions.json .claude/settings.json .trunk/trunk.yaml .trunk/configs/svgo.config.js .cursor/settings.json .cursor/rules/*.mdc; rmdir hooks tests .github/workflows .github .vscode .claude .trunk/configs .trunk .cursor/rules .cursor 2>/dev/null || true"
+	"set -eu; cd '${REMOTE_PATH}'; $(declare -f clean_repo_files); clean_repo_files"
 
 POLASCIN_ENV_INI=${POLASCIN_ENV_INI:-""}
 if [[ -z $POLASCIN_ENV_INI && -n ${POLASCIN_ENV_INI_FILE:-} && -f $POLASCIN_ENV_INI_FILE ]]; then
