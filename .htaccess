@@ -74,7 +74,7 @@ ErrorDocument 404 /404.php
     # vrstva — `.cursor/rules/*.mdc` sa raz nasadiť podarilo (Beh #18). Zákaz
     # tu je druhá vrstva: keby exclude alebo mazanie zlyhalo, súbory zostanú
     # neprístupné. Zhodu tohto zoznamu s `.deployignore` stráži test.
-    RewriteRule ^(\.agents|\.claude|\.codex|\.cursor|\.git|\.github|\.idea|\.trunk|\.vscode|audit-reports|content|hooks|lang|private|scripts|tests)(/.*)?$ - [F,L]
+    RewriteRule ^(\.agents|\.claude|\.codex|\.cursor|\.git|\.github|\.idea|\.trunk|\.vscode|audit-reports|publication-reports|\.cache_ggshield|content|hooks|lang|private|scripts|tests)(/.*)?$ - [F,L]
 </IfModule>
 
 # ── Blokovanie interných PHP skriptov a citlivých súborov ───────────────────

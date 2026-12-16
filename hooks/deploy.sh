@@ -73,7 +73,7 @@ smoke_check() {
 			failed=1
 		fi
 	done
-	for path in "/i18n.php" "/lang/sk.php" "/helpers.php" "/deploy_info.php" "/content/" "/scripts/audit_db_check.php" "/audit-reports/db-latest.md" "/private/" "/hooks/deploy.sh" "/CLAUDE.md" "/content/library/fosfatovy-roztok/work.json"; do
+	for path in "/i18n.php" "/lang/sk.php" "/helpers.php" "/deploy_info.php" "/content/" "/scripts/audit_db_check.php" "/audit-reports/db-latest.md" "/private/" "/.cache_ggshield" "/publication-reports/" "/hooks/deploy.sh" "/CLAUDE.md" "/content/library/fosfatovy-roztok/work.json"; do
 		code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "${retry[@]}" "${base%/}${path}" || echo "000")
 		if [[ $code == "403" || $code == "404" ]]; then
 			echo "  OK   ${code}  ${path} (neprístupné)"
@@ -394,7 +394,7 @@ deploy_mirror() {
 	set -euo pipefail
 	local root=$1 env_path=$2 revision=$3 dry=$4 migrate=$5 metadata=$6
 	local repo="$HOME/git/polascin.net.git" private="${1%/*}/private"
-	local -a flags=(-rlpc --delete-delay)
+	local -a flags=(-rlc --chmod=Fugo-x --delete-delay)
 	[[ -d $root && $root -ef "$HOME/polascin.net/web" && -d $private && -d $repo ]] ||
 		{ echo '[deploy] Neplatný cieľ alebo chýbajúci repozitár.' >&2; return 1; }
 	exec 9>>"$private/ops.lock"
@@ -409,8 +409,6 @@ deploy_mirror() {
 	git --git-dir="$repo" archive --format=tar "$revision" | tar -xf - -C "$stage"
 	printf '%s' "$metadata" | base64 -d >"$stage/deploy_info.php"
 	php -l "$stage/deploy_info.php" >/dev/null
-	# mktemp creates a private directory. Do not copy its 0700 mode to the web root.
-	chmod --reference="$root" "$stage"
 	if ((dry)); then
 		flags+=(--dry-run --itemize-changes)
 		echo '[deploy] DRY-RUN: porovnávam obsah so serverom.'

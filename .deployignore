@@ -9,6 +9,8 @@
 
 # Konfigurácia skenera tajomstiev (len pre repozitár)
 .gitguardian.yaml
+.cache_ggshield
+publication-reports
 .pre-commit-config.yaml
 
 # Lokálne konfigurácie a IDE
