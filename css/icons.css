@@ -441,7 +441,7 @@
   font-style: normal;
   font-weight: 900;
   font-display: block;
-  src: url("../fonts/icons-solid.woff2?v=56cb3a8b") format("woff2");
+  src: url("../fonts/icons-solid.woff2?v=f4185a36") format("woff2");
 }
 .fas {
   --fa-family: var(--fa-family-classic);
@@ -470,7 +470,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("../fonts/icons-brands.woff2?v=3a4a554a") format("woff2");
+  src: url("../fonts/icons-brands.woff2?v=a6a73124") format("woff2");
 }
 .fab,
 .fa-brands,
@@ -567,8 +567,12 @@
   --fa: "\f145";
 }
 
-.fa-discord {
-  --fa: "\f392";
+.fa-volume-high {
+  --fa: "\f028";
+}
+
+.fa-volume-xmark {
+  --fa: "\f6a9";
 }
 
 .fa-facebook {

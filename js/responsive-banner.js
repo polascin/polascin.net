@@ -25,4 +25,28 @@
       video.pause();
     });
   }
+
+  // Sound toggle: the clip starts muted (autoplay policy); the visitor may unmute it.
+  document.querySelectorAll(".marza-video-wrap").forEach((wrap) => {
+    const video = wrap.querySelector("video");
+    const button = wrap.querySelector(".marza-video-sound");
+    if (!video || !button) return;
+    const icon = button.querySelector("i");
+    const text = button.querySelector("span");
+    const sync = () => {
+      const soundOn = !video.muted;
+      button.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      if (text) text.textContent = soundOn ? button.dataset.labelOff : button.dataset.labelOn;
+      if (icon) icon.className = soundOn ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+    };
+    button.addEventListener("click", () => {
+      video.muted = !video.muted;
+      if (!video.muted && video.paused) {
+        video.play().catch(() => {});
+      }
+      sync();
+    });
+    video.addEventListener("volumechange", sync);
+    sync();
+  });
 })();

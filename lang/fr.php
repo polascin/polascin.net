@@ -400,4 +400,6 @@ return [
     'home.marza_gumroad' => 'Le livre sur Gumroad',
     'home.marza_nefro' => 'Publications du projet Nefro',
     'home.marza_video_label' => 'Bande-annonce de Marža z krvi : le livre imprimé sur Martinus.sk (s’ouvre dans une nouvelle fenêtre)',
+    'home.marza_video_sound_on' => 'Activer le son',
+    'home.marza_video_sound_off' => 'Couper le son',
 ];

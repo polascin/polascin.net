@@ -400,4 +400,6 @@ return [
     'home.marza_gumroad' => 'Книга на Gumroad',
     'home.marza_nefro' => 'Публікації проєкту Nefro',
     'home.marza_video_label' => 'Трейлер книги Marža z krvi: друковане видання на Martinus.sk (відкривається в новому вікні)',
+    'home.marza_video_sound_on' => 'Увімкнути звук',
+    'home.marza_video_sound_off' => 'Вимкнути звук',
 ];

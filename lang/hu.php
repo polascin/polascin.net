@@ -400,4 +400,6 @@ return [
     'home.marza_gumroad' => 'A könyv a Gumroadon',
     'home.marza_nefro' => 'A Nefro-projekt kiadványai',
     'home.marza_video_label' => 'A Marža z krvi előzetese: a nyomtatott könyv a Martinus.sk oldalon (új ablakban nyílik meg)',
+    'home.marza_video_sound_on' => 'Hang bekapcsolása',
+    'home.marza_video_sound_off' => 'Hang kikapcsolása',
 ];

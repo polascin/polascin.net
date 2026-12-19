@@ -118,12 +118,12 @@
     <link rel="stylesheet" href="css/fonts.css?v=eba83d11" />
 
     <!-- FontAwesome -->
-    <link rel="stylesheet" href="css/icons.css?v=5e66fc74" />
+    <link rel="stylesheet" href="css/icons.css?v=55da77f7" />
 
     <!-- Consent default must load before any analytics configuration -->
     <script src="js/consent-default.js?v=ba85f675"></script>
     <!-- Styles -->
-    <link rel="stylesheet" href="css/styles.css?v=48343f39" />
+    <link rel="stylesheet" href="css/styles.css?v=7e6592c5" />
     <script src="js/main.js?v=1d290f4d" defer></script>
   </head>
 
@@ -579,15 +579,22 @@
         </div>
       </section>
 
-  <section class="links-section" aria-labelledby="marza-title">
+  <section class="links-section marza-section" aria-labelledby="marza-title">
     <div class="container">
       <div class="card">
         <h2 id="marza-title">Marža z krvi</h2>
         <h3>Triler o ukradnutých minútach</h3>
         <p>Keď sa čas pacientov mení na zisk. Marža z krvi je slovenský triler z prostredia dialýzy o svedomí, moci a peniazoch.</p>
-        <a href="https://www.martinus.sk/?uItem=4471909&amp;z=H8DMXS&amp;utm_source=z%3DH8DMXS&amp;utm_medium=url&amp;utm_campaign=partner" class="marza-video-link" target="_blank" rel="noopener noreferrer" aria-label="Ukážka z knihy Marža z krvi: tlačená kniha na Martinus.sk (otvorí sa v novom okne)">
-          <video class="marza-video" src="video/marza-z-krvi-ukazka.mp4" poster="images/marza-z-krvi-ukazka-poster.jpg" width="960" height="540" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-        </a>
+        <div class="marza-video-wrap">
+          <a href="https://www.martinus.sk/?uItem=4471909&amp;z=H8DMXS&amp;utm_source=z%3DH8DMXS&amp;utm_medium=url&amp;utm_campaign=partner" class="marza-video-link" target="_blank" rel="noopener noreferrer" aria-label="Ukážka z knihy Marža z krvi: tlačená kniha na Martinus.sk (otvorí sa v novom okne)">
+            <video class="marza-video" src="video/marza-z-krvi-ukazka.mp4" poster="images/marza-z-krvi-ukazka-poster.jpg" width="960" height="540" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+          </a>
+          <button type="button" class="marza-video-sound" aria-pressed="false" data-label-on="Zapnúť zvuk" data-label-off="Vypnúť zvuk">
+            <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+            <span>Zapnúť zvuk</span>
+          </button>
+        </div>
+        <script src="js/responsive-banner.js?v=d60f5a5f" defer></script>
         <div class="about-actions">
           <a href="https://polascin.gumroad.com/l/marza-z-krvi" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Kniha na Gumroade</a>
           <a href="https://nefro.polascin.net/publikacie.php" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Publikácie Nefro-projektu</a>
