@@ -17,4 +17,12 @@
       window.addEventListener("resize", resize);
     }
   });
+
+  // Respect reduced-motion preferences: keep the poster, do not loop the clip.
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll("video.marza-video").forEach((video) => {
+      video.removeAttribute("autoplay");
+      video.pause();
+    });
+  }
 })();

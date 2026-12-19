@@ -399,4 +399,5 @@ return [
     'home.marza_text' => 'Když se čas pacientů mění v zisk. Marža z krvi je slovenský thriller z prostředí dialýzy o svědomí, moci a penězích.',
     'home.marza_gumroad' => 'Kniha na Gumroadu',
     'home.marza_nefro' => 'Publikace Nefro-projektu',
+    'home.marza_video_label' => 'Ukázka z knihy Marža z krvi: tištěná kniha na Martinus.sk (otevře se v novém okně)',
 ];

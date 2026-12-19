@@ -399,4 +399,5 @@ return [
     'home.marza_text' => 'Коли час пацієнтів перетворюється на прибуток. Marža z krvi це словацькомовний роман-трилер зі світу діалізу про совість, владу та гроші.',
     'home.marza_gumroad' => 'Книга на Gumroad',
     'home.marza_nefro' => 'Публікації проєкту Nefro',
+    'home.marza_video_label' => 'Трейлер книги Marža z krvi: друковане видання на Martinus.sk (відкривається в новому вікні)',
 ];

@@ -399,4 +399,5 @@ return [
     'home.marza_text' => 'Wenn die Zeit der Patienten zum Gewinn wird. Marža z krvi ist ein slowakischsprachiger Thriller, der im Bereich der Dialyse spielt und von Gewissen, Macht und Geld handelt.',
     'home.marza_gumroad' => 'Das Buch auf Gumroad',
     'home.marza_nefro' => 'Publikationen des Nefro-Projekts',
+    'home.marza_video_label' => 'Trailer zu Marža z krvi: das gedruckte Buch bei Martinus.sk (öffnet sich in einem neuen Fenster)',
 ];

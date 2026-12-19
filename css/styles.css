@@ -2573,6 +2573,28 @@ a.lang-chip {
   }
 }
 
+.marza-video-link {
+  display: block;
+  max-width: 640px;
+  margin-block: var(--spacing-md);
+  border-radius: 8px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.marza-video-link:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.marza-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 .martinus-banners {
   display: flex;
   flex-wrap: wrap;

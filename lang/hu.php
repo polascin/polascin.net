@@ -399,4 +399,5 @@ return [
     'home.marza_text' => 'Amikor a betegek ideje nyereséggé válik. A Marža z krvi szlovák nyelvű thriller a dialízis világából, lelkiismeretről, hatalomról és pénzről.',
     'home.marza_gumroad' => 'A könyv a Gumroadon',
     'home.marza_nefro' => 'A Nefro-projekt kiadványai',
+    'home.marza_video_label' => 'A Marža z krvi előzetese: a nyomtatott könyv a Martinus.sk oldalon (új ablakban nyílik meg)',
 ];

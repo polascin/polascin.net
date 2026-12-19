@@ -399,4 +399,5 @@ return [
     'home.marza_text' => 'Cuando el tiempo de los pacientes se convierte en ganancias. Marža z krvi es un thriller en eslovaco ambientado en el mundo de la diálisis que trata sobre la conciencia, el poder y el dinero.',
     'home.marza_gumroad' => 'El libro en Gumroad',
     'home.marza_nefro' => 'Publicaciones del proyecto Nefro',
+    'home.marza_video_label' => 'Avance de Marža z krvi: el libro impreso en Martinus.sk (se abre en una ventana nueva)',
 ];

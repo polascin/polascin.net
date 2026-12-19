@@ -175,6 +175,9 @@ $canonicalUrl = absoluteLangUrl($lang, 'index.php');
         <h2 id="marza-title">Marža z krvi</h2>
         <h3><?= te('home.marza_subtitle') ?></h3>
         <p><?= te('home.marza_text') ?></p>
+        <a href="https://www.martinus.sk/?uItem=4471909&amp;z=H8DMXS&amp;utm_source=z%3DH8DMXS&amp;utm_medium=url&amp;utm_campaign=partner" class="marza-video-link" target="_blank" rel="noopener noreferrer" aria-label="<?= te('home.marza_video_label') ?>">
+          <video class="marza-video" src="video/marza-z-krvi-ukazka.mp4?v=<?= htmlspecialchars(assetVersion('video/marza-z-krvi-ukazka.mp4'), ENT_QUOTES, 'UTF-8') ?>" poster="images/marza-z-krvi-ukazka-poster.jpg" width="960" height="540" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </a>
         <div class="martinus-banners">
           <div class="martinus-banner-container">
             <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4304111&amp;brand_id=1&amp;z=H8DMXS&amp;color=violet&amp;show_price=0&amp;size=square" title="Marža z krvi, e-kniha: Martinus" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
