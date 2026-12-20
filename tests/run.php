@@ -2746,6 +2746,11 @@ expectTrue(
     str_contains($opsNightly, 'STATUS: ZLYHANIE') && str_contains($opsNightly, 'git pull -q --rebase origin main'),
     'Nočná kontrola musí pri zlyhaní zapísať report ZLYHANIE a push reportu opakovať'
 );
+expectTrue(
+    str_contains($opsNightly, 'git commit -q -m')
+        && !preg_match('~(?:user\.(?:name|email)|GIT_(?:AUTHOR|COMMITTER)_(?:NAME|EMAIL)|--author\b)~i', $opsNightly),
+    'Nočná kontrola musí pre autora aj zapisovateľa použiť identitu Git účtu na hostingu'
+);
 foreach (['deploy.yml' => $deployWorkflow, 'verify-db.yml' => $verifyWorkflow, 'retention-cleanup.yml' => $retentionWorkflow] as $manualWorkflowName => $manualWorkflow) {
     expectTrue(
         preg_match('~^on:\s*\n(\s+workflow_dispatch:.*\n)(?!\s+(push|schedule):)~m', $manualWorkflow) === 1

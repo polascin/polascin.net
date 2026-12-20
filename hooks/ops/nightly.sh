@@ -77,8 +77,7 @@ run_verify_db() {
 	if git diff --cached --quiet -- audit-reports/db-latest.md; then
 		log "Report sa nezmenil, commit nie je potrebný."
 	else
-		git -c user.name="polascin-ops" -c user.email="polascin-ops@localhost" \
-			commit -q -m "chore(audit): nočná kontrola produkčnej DB: ${status} [skip deploy]"
+		git commit -q -m "chore(audit): nočná kontrola produkčnej DB: ${status} [skip deploy]"
 		attempts=0
 		until git push -q origin HEAD:main; do
 			attempts=$((attempts + 1))
