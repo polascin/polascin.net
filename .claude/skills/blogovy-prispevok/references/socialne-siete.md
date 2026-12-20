@@ -107,3 +107,14 @@ Všetko cez Claude in Chrome (Browser 1) v prihlásenej relácii, každý prísp
 - `posledna-navsteva-sa-pozna-spatne`: X https://x.com/polascin/status/2131855469429801361 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid0wSVhRuggA8HHCcn5NCVc6mkkFb4wCmFzYyaU33GYHioNCZQSny29Q7w9LxusXPoul · LinkedIn na profile · Threads https://www.threads.com/@lubomirpolascin/post/Dg3OCkkCOFM
 
 K týmto trom slugom už nezakladaj príspevok na žiadnej zo štyroch sietí. Poznámky: Facebook a LinkedIn ukazujú v náhľade anglický `og:title`, lebo web pre kanonickú URL volí jazyk podľa `Accept-Language` crawlera. Na Facebooku vkladanie celého textu cez `insertText` zlúčilo odseky a pri opakovaní zdvojilo text; spoľahlivé je písať odsek, dvakrát Enter a URL vložiť naraz cez `insertText`, čistiť cez Ctrl+A a Delete.
+
+## Overené publikovanie 20. decembra 2026
+
+Slug `pycha-ktora-sa-tvari-ako-svedomie`, všetko cez Claude in Chrome v prihlásenej relácii, každý príspevok s ilustráciou (X priložený OG JPEG s popisom obrázka, Facebook, LinkedIn a Threads náhľad z URL):
+
+- X: https://x.com/polascin/status/2134640666072269185
+- Facebook: https://www.facebook.com/lubomir.polascin/posts/pfbid035qU2EjYaipFY6yiQrkaR6onUmmRKBwMsk5J1QHT7tDdbzHqqgauXBW7Zx6G3CmmTl
+- LinkedIn: https://www.linkedin.com/feed/update/urn:li:share:7540407076540411904/
+- Threads: https://www.threads.com/@lubomirpolascin/post/DhLAuPLCGY3
+
+K tomuto slugu už nezakladaj príspevok na žiadnej zo štyroch sietí. Poznámky: URN čerstvého príspevku na LinkedIne v DOM aktivity chýba (atribúty majú len staršie príspevky); spoľahlivo ho ukáže ponuka príspevku, „Embed this post“, v poli s kódom (`urn:li:share:…`). Pri súbežnej práci dvoch relácií v jednom checkoute: commituj len vlastné hunky (`git update-index --cacheinfo` alebo `git add -p`), testy spusti v čistom `git worktree` na commite a `hooks/deploy.sh` v režime mirror potrebuje čistý strom, preto počkaj na commit druhej relácie alebo nasadzuj z worktree vetvy `main`.
