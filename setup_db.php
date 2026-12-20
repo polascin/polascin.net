@@ -1157,6 +1157,9 @@ function applySchemaMigrations(PDO $pdo): void {
         '2026122003_riveted_body_text_refresh' => static function (PDO $pdo): void {
             refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/pri-lozku-filozofia-mlci.php');
         },
+        '2026122004_moral_certainty_text_refresh' => static function (PDO $pdo): void {
+            refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/pycha-ktora-sa-tvari-ako-svedomie.php');
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
