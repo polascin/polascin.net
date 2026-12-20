@@ -165,6 +165,7 @@ const EXPECTED_MIGRATIONS = [
     '2026121601_referral_article',
     '2026121602_frames_article',
     '2026121603_edition_article',
+    '2026122001_riveted_body_article',
     '2026122002_moral_certainty_article',
 ];
 

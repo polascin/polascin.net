@@ -1148,6 +1148,9 @@ function applySchemaMigrations(PDO $pdo): void {
         '2026121603_edition_article' => static function (PDO $pdo): void {
             seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/druha-kniha-v-kosiku.php');
         },
+        '2026122001_riveted_body_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/pri-lozku-filozofia-mlci.php');
+        },
         '2026122002_moral_certainty_article' => static function (PDO $pdo): void {
             seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/pycha-ktora-sa-tvari-ako-svedomie.php');
         },
