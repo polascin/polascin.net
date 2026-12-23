@@ -118,3 +118,19 @@ Slug `pycha-ktora-sa-tvari-ako-svedomie`, všetko cez Claude in Chrome v prihlá
 - Threads: https://www.threads.com/@lubomirpolascin/post/DhLAuPLCGY3
 
 K tomuto slugu už nezakladaj príspevok na žiadnej zo štyroch sietí. Poznámky: URN čerstvého príspevku na LinkedIne v DOM aktivity chýba (atribúty majú len staršie príspevky); spoľahlivo ho ukáže ponuka príspevku, „Embed this post“, v poli s kódom (`urn:li:share:…`). Pri súbežnej práci dvoch relácií v jednom checkoute: commituj len vlastné hunky (`git update-index --cacheinfo` alebo `git add -p`), testy spusti v čistom `git worktree` na commite a `hooks/deploy.sh` v režime mirror potrebuje čistý strom, preto počkaj na commit druhej relácie alebo nasadzuj z worktree vetvy `main`.
+
+## Overené publikovanie 23. decembra 2026
+
+X a LinkedIn cez konektor Buffer s priloženým OG JPEG a popisom obrázka, Facebook a Threads cez Claude in Chrome s náhľadom z URL:
+
+- `povolenie-ktore-prezilo-pokus`: X https://x.com/polascin/status/2135720270044238063 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid0H2WLMow25pWrzY5rcCiCVec1RdDFCFmHskjcxUdMz1Q16QK4KK5Z4ttnzb4z2mSLl · LinkedIn https://www.linkedin.com/feed/update/urn:li:share:7541486088788422656/ · Threads https://www.threads.com/@lubomirpolascin/post/DhSrOLPiIm4
+- `na-treti-raz-to-preslo`: X https://x.com/polascin/status/2135720281624723893 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid02SFxmM2rkcBBY2GnzsT5L2m1ZBBGPjbtqPcEmjCpto1aSBR4rqKHZJkqw5fCHhz7Ul · LinkedIn https://www.linkedin.com/feed/update/urn:li:share:7541486135433170944/ · Threads https://www.threads.com/@lubomirpolascin/post/DhSrTHsiJzf
+- `cislo-ktore-som-prestal-ukazovat`: X https://x.com/polascin/status/2135720293792436511 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid06DRQrrc1YhvFz2ccV9dTQajBJLgqzCXBV3THyj5NDqsSUmXaMSdpEN3PESgZiWwUl · LinkedIn https://www.linkedin.com/feed/update/urn:li:share:7541486182757490688/ · Threads https://www.threads.com/@lubomirpolascin/post/DhSrYg-iD0x
+- `dve-osoby-a-obe-som-ja`: X https://x.com/polascin/status/2135720303120498999 · Facebook https://www.facebook.com/lubomir.polascin/posts/pfbid02qyMWPRzQVe5Gmvg7rMtre2PGrNq7MfZpQX85y7HZRA5cNTn12QQcY5UpqkVVQ4qal · LinkedIn https://www.linkedin.com/feed/update/urn:li:share:7541486230883102720/ · Threads https://www.threads.com/@lubomirpolascin/post/DhSrb3yCPa6
+
+K týmto štyrom slugom už nezakladaj príspevok na žiadnej zo štyroch sietí. Poznámky:
+
+- Buffer má pripojené X a LinkedIn. `upload_asset` z verejnej URL OG JPEG, `create_post` s `shareNow`, trvalý odkaz vráti `get_post` v poli `externalLink`.
+- Threads: `https://www.threads.com/intent/post?text=…&url=…` predvyplní text aj kartu s obrázkom, netreba písať do editora.
+- Facebook: `https://www.facebook.com/sharer/sharer.php?u=…` otvorí verejný príspevok s kartou, text sa dopíše. Pri karte „429 Too Many Requests“ použi Sharing Debugger, „Scrape Again“; platí to aj pre kartu na Threads.
+- Zoznam na profile Threads býva niekoľko minút neúplný a nový príspevok v ňom môže chýbať. Hlásenie „Uverejnené“ over cez jeho odkaz „Zobraziť“ alebo posunutím profilu a neopakuj odoslanie. Pri `povolenie-ktore-prezilo-pokus` tak vznikol duplikát https://www.threads.com/@lubomirpolascin/post/DhSseHzCHW7; jeho zmazanie je na rozhodnutí používateľa.
