@@ -171,6 +171,10 @@ const EXPECTED_MIGRATIONS = [
     '2026122004_moral_certainty_text_refresh',
     '2026122101_ai_feedback_education_article',
     '2026122102_ai_feedback_education_text_refresh',
+    '2026122301_permission_article',
+    '2026122302_third_try_article',
+    '2026122303_withdrawn_number_article',
+    '2026122304_remorse_repair_article',
 ];
 
 /** Očakávané tabuľky. Zhodu s `setup_db.php` stráži test v `tests/run.php`. */

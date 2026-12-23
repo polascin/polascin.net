@@ -1166,6 +1166,18 @@ function applySchemaMigrations(PDO $pdo): void {
         '2026122102_ai_feedback_education_text_refresh' => static function (PDO $pdo): void {
             refreshPublishedArticleTextFromFile($pdo, __DIR__ . '/content/articles/podrobnejsie-nie-je-spravnejsie.php');
         },
+        '2026122301_permission_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/povolenie-ktore-prezilo-pokus.php');
+        },
+        '2026122302_third_try_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/na-treti-raz-to-preslo.php');
+        },
+        '2026122303_withdrawn_number_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/cislo-ktore-som-prestal-ukazovat.php');
+        },
+        '2026122304_remorse_repair_article' => static function (PDO $pdo): void {
+            seedPublishedArticleFromFile($pdo, __DIR__ . '/content/articles/dve-osoby-a-obe-som-ja.php');
+        },
     ];
 
     $applied = $pdo->query("SELECT version FROM schema_migrations")->fetchAll(PDO::FETCH_COLUMN);
