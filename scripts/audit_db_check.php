@@ -175,6 +175,7 @@ const EXPECTED_MIGRATIONS = [
     '2026122302_third_try_article',
     '2026122303_withdrawn_number_article',
     '2026122304_remorse_repair_article',
+    '2026122305_third_try_text_refresh',
 ];
 
 /** Očakávané tabuľky. Zhodu s `setup_db.php` stráži test v `tests/run.php`. */
