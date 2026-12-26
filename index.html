@@ -123,7 +123,7 @@
     <!-- Consent default must load before any analytics configuration -->
     <script src="js/consent-default.js?v=ba85f675"></script>
     <!-- Styles -->
-    <link rel="stylesheet" href="css/styles.css?v=7e6592c5" />
+    <link rel="stylesheet" href="css/styles.css?v=5b921459" />
     <script src="js/main.js?v=1d290f4d" defer></script>
   </head>
 
@@ -544,7 +544,8 @@
                 Digitálne produkty a e-knihy na platforme Gumroad: Medicínsky
                 pôst a Medical Fasting, SK Nefro Báza 1 a SK Nefro Báza 1
                 Kompendium v slovenskom, anglickom a nemeckom vydaní a nemecká
-                publikácia SK Nefro: Belegt, wahrscheinlich, offen.
+                publikácia SK Nefro: Belegt, wahrscheinlich, offen. Cez priamy
+                odkaz je dostupná aj e-kniha Marža z krvi.
               </p>
               <a
                 href="https://polascin.gumroad.com/"
@@ -587,14 +588,19 @@
         <p>Keď sa čas pacientov mení na zisk. Marža z krvi je slovenský triler z prostredia dialýzy o svedomí, moci a peniazoch.</p>
         <div class="marza-video-wrap">
           <a href="https://www.martinus.sk/?uItem=4471909&amp;z=H8DMXS&amp;utm_source=z%3DH8DMXS&amp;utm_medium=url&amp;utm_campaign=partner" class="marza-video-link" target="_blank" rel="noopener noreferrer" aria-label="Ukážka z knihy Marža z krvi: tlačená kniha na Martinus.sk (otvorí sa v novom okne)">
-            <video class="marza-video" src="video/marza-z-krvi-ukazka.mp4" poster="images/marza-z-krvi-ukazka-poster.jpg" width="960" height="540" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+            <video class="marza-video" src="video/marza-z-krvi-ukazka.mp4" poster="images/marza-z-krvi-ukazka-poster.jpg" width="960" height="540" muted loop playsinline preload="metadata" aria-hidden="true"></video>
           </a>
-          <button type="button" class="marza-video-sound" aria-pressed="false" data-label-on="Zapnúť zvuk" data-label-off="Vypnúť zvuk">
-            <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
-            <span>Zapnúť zvuk</span>
-          </button>
+          <div class="marza-video-controls">
+            <button type="button" class="marza-video-pause" aria-pressed="false" data-label-pause="Pozastaviť ukážku" data-label-play="Prehrať ukážku">
+              <span>Prehrať ukážku</span>
+            </button>
+            <button type="button" class="marza-video-sound" aria-pressed="false" data-label-on="Zapnúť zvuk" data-label-off="Vypnúť zvuk">
+              <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+              <span>Zapnúť zvuk</span>
+            </button>
+          </div>
         </div>
-        <script src="js/responsive-banner.js?v=d60f5a5f" defer></script>
+        <script src="js/responsive-banner.js?v=2cac637d" defer></script>
         <div class="about-actions">
           <a href="https://polascin.gumroad.com/l/marza-z-krvi" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Kniha na Gumroade</a>
           <a href="https://nefro.polascin.net/publikacie.php" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Publikácie Nefro-projektu</a>
@@ -737,6 +743,14 @@
               rel="noopener noreferrer"
               ><i class="fa-solid fa-book" aria-hidden="true"></i> Marža z krvi
               (nefro.polascin.net)</a
+            >
+            <a
+              href="https://polascin.gumroad.com/l/marza-z-krvi"
+              class="pill-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><i class="fa-solid fa-book" aria-hidden="true"></i> Marža z krvi
+              (Gumroad)</a
             >
             <a
               href="https://polascin.gumroad.com/l/sk-nefro-belegt-wahrscheinlich-offen-de"
@@ -974,7 +988,6 @@
             type="button"
             class="cookie-settings-trigger"
             aria-haspopup="dialog"
-            aria-controls="cookie-consent-container"
           >
             Nastavenia cookies
           </button>

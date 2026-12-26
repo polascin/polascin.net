@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { CLS_LIMIT, clsScore } from "./cls-score.mjs";
 import {
   BASE,
   LANGS,
@@ -22,6 +23,7 @@ const VIEWPORTS = [
   { name: "m375", width: 375, height: 812 },
   { name: "m320", width: 320, height: 640 },
 ];
+const languages = process.env.LANGS?.split(",") ?? LANGS;
 
 const pageChecks = (expectedLang) => {
   const ids = Array.from(document.querySelectorAll("[id]")).map(
@@ -61,7 +63,6 @@ const pageChecks = (expectedLang) => {
           transfer: nav.transferSize,
         }
       : null,
-    cls: Number((window.__cls || 0).toFixed(4)),
     lcp: Math.round(window.__lcp || 0),
   };
 };
@@ -145,7 +146,7 @@ const measure = () => {
 const { browser, ua } = await launch();
 const report = {};
 try {
-  for (const lang of LANGS) {
+  for (const lang of languages) {
     const log = newLog();
     const page = await newPage(browser, ua, log);
     await resetState(page);
@@ -159,6 +160,8 @@ try {
       checks: await page.evaluate(pageChecks, lang),
       views: {},
     };
+    const shifts = await page.evaluate(() => window.__shifts);
+    entry.checks.cls = clsScore(shifts);
     if (lang === "sk") entry.headers = response.headers();
     for (const viewport of VIEWPORTS) {
       await page.setViewport({
@@ -185,7 +188,7 @@ fs.writeFileSync(
 );
 
 let problems = 0;
-for (const lang of LANGS) {
+for (const lang of languages) {
   const entry = report[lang];
   const parts = Object.entries(entry.views).map(([name, view]) => {
     const flags = [];
@@ -209,6 +212,8 @@ for (const lang of LANGS) {
   });
   const c = entry.checks;
   const issues = [];
+  if (entry.status !== 200) issues.push(`http=${entry.status}`);
+  if (c.cls > CLS_LIMIT) issues.push(`CLS>${CLS_LIMIT}`);
   if (!c.langOk) issues.push(`lang=${c.htmlLang}`);
   if (c.h1 !== 1) issues.push(`h1=${c.h1}`);
   if (c.duplicateIds.length) issues.push(`dupIds=${c.duplicateIds.join("|")}`);
@@ -228,7 +233,7 @@ for (const lang of LANGS) {
   problems +=
     issues.length + logFlags.filter((flag) => !flag.startsWith("3rd=")).length;
   console.log(
-    `${lang} ${entry.status} cls=${c.cls} lcp=${c.lcp} ttfb=${c.nav && c.nav.ttfb} ${issues.join(" ")} ${logFlags.join(" ")}`,
+    `${lang} ${entry.status} cls=${c.cls.toFixed(4)} lcp=${c.lcp} ttfb=${c.nav && c.nav.ttfb} ${issues.join(" ")} ${logFlags.join(" ")}`,
   );
   console.log(`   ${parts.join("  ")}`);
 }

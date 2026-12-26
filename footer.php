@@ -79,7 +79,7 @@ $footerBeat = appSwatchBeat($footerUpdateTs);
       <a href="https://books.polascin.net/" target="_blank" rel="noopener noreferrer">books.polascin.net</a> |
       <a href="<?= htmlspecialchars(langUrl($footerLang, 'privacy.php'), ENT_QUOTES, 'UTF-8') ?>"><?= te('footer.privacy') ?></a> |
       <a href="<?= htmlspecialchars(langUrl($footerLang, 'terms.php'), ENT_QUOTES, 'UTF-8') ?>"><?= te('footer.terms') ?></a> |
-      <button type="button" class="cookie-settings-trigger" aria-haspopup="dialog" aria-controls="cookie-consent-container"><?= te('footer.cookie_settings') ?></button>
+      <button type="button" class="cookie-settings-trigger" aria-haspopup="dialog"><?= te('footer.cookie_settings') ?></button>
     </p>
     <p class="footer-updated">
       <span><?= te('footer.updated') ?> <?= htmlspecialchars($footerUpdated, ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars($footerTimezone, ENT_QUOTES, 'UTF-8') ?>)</span>

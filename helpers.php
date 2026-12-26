@@ -85,12 +85,53 @@ function requestPositiveInt(array $source, string $key): ?int {
     if (is_int($value)) {
         return $value > 0 ? $value : null;
     }
-    if (!is_string($value) || preg_match('/^[1-9][0-9]{0,9}$/', $value) !== 1) {
+    if (!is_string($value) || preg_match('/^[1-9][0-9]{0,9}\z/', $value) !== 1) {
         return null;
     }
     $number = (int) $value;
 
     return $number <= 2147483647 ? $number : null;
+}
+
+/**
+ * Celé číslo v rozsahu SQL INT. Chýbajúca alebo prázdna hodnota vráti $default.
+ * Pole, exponent a desatinné číslo vracajú null, aby pretypovanie
+ * neuložilo inú hodnotu.
+ *
+ * @param array<array-key, mixed> $source
+ */
+function requestWholeInt(array $source, string $key, int $default = 0): ?int {
+    if (!array_key_exists($key, $source) || $source[$key] === null || $source[$key] === '') {
+        return $default;
+    }
+    $value = $source[$key];
+    if (!is_string($value) || preg_match('/^-?(0|[1-9][0-9]{0,9})\z/', $value) !== 1) {
+        return null;
+    }
+    $number = (int) $value;
+    if ($number < -2147483648 || $number > 2147483647) {
+        return null;
+    }
+
+    return $number;
+}
+
+/** Nezaškrtnuté políčko chýba, zaškrtnuté posiela reťazec „1“. */
+function requestCheckbox(array $source, string $key): ?bool {
+    if (!array_key_exists($key, $source)) {
+        return false;
+    }
+    return $source[$key] === '1' ? true : null;
+}
+
+function parseArticlePublicationDate(string $value): ?DateTimeImmutable {
+    // Pole datetime-local neobsahuje časové pásmo. Použije sa čas webu.
+    if (preg_match('/\A[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}\z/', $value) !== 1) {
+        return null;
+    }
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value);
+    // PHP inak neexistujúce dátumy a časy posunie na najbližšiu platnú hodnotu.
+    return $date !== false && $date->format('Y-m-d\TH:i') === $value ? $date : null;
 }
 
 function appTextLength(string $value): int {
@@ -166,54 +207,92 @@ function queryCacheKey(string $sql, array $params = []): string {
  * @return mixed
  */
 function queryCacheGet(string $key): mixed {
-    if (preg_match('/^q_[a-f0-9]{64}$/D', $key) !== 1) {
+    if (preg_match('/^q_[a-f0-9]{64}\z/', $key) !== 1) {
         return null;
     }
     $file = queryCacheDir() . '/' . $key . '.cache';
+    clearstatcache(true, $file);
     if (is_link($file) || !is_file($file)) {
         return null;
     }
-    $mtime = @filemtime($file);
-    if ($mtime === false || (time() - $mtime) > QUERY_CACHE_TTL) {
-        @unlink($file);
+
+    $stream = @fopen($file, 'rb');
+    if ($stream === false) {
         return null;
     }
-    $data = @file_get_contents($file);
-    if ($data === false) {
-        return null;
+    try {
+        $stat = fstat($stream);
+        if ($stat === false || (time() - $stat['mtime']) > QUERY_CACHE_TTL) {
+            // Iný proces už mohol nahradiť cestu čerstvým záznamom.
+            return null;
+        }
+        $data = stream_get_contents($stream);
+        // Poškodené záznamy aj starý formát PHP sa obnovia z databázy.
+        return $data === false ? null : json_decode($data, true, 64);
+    } finally {
+        fclose($stream);
     }
-    // Poškodené záznamy aj starý formát PHP sa obnovia z databázy.
-    return json_decode($data, true, 64);
 }
 
 /**
- * Uloží hodnotu do cache.
- *
- * Cache je určená len pre skaláre a polia.
+ * Uloží skalár alebo pole do cache atómovou výmenou súboru.
  *
  * @param mixed $value
  */
 function queryCacheSet(string $key, mixed $value): void {
-    if (preg_match('/^q_[a-f0-9]{64}$/D', $key) !== 1 || is_object($value) || is_resource($value)) {
+    if (preg_match('/^q_[a-f0-9]{64}\z/', $key) !== 1 || is_object($value) || is_resource($value)) {
         return;
     }
     if (is_array($value) && !queryCacheArrayIsScalarTree($value)) {
         return;
     }
-    $file = queryCacheDir() . '/' . $key . '.cache';
     $data = json_encode($value, JSON_PRESERVE_ZERO_FRACTION, 64);
-    if ($data !== false && !is_link($file)) {
-        @file_put_contents($file, $data, LOCK_EX);
+    $dir = queryCacheDir();
+    $file = $dir . '/' . $key . '.cache';
+    if ($data === false || !is_dir($dir) || is_link($file)) {
+        return;
     }
+
+    $temp = @tempnam($dir, 'query-');
+    if ($temp === false) {
+        return;
+    }
+    try {
+        $cacheReal = realpath($dir);
+        $tempReal = realpath(dirname($temp));
+        // Obe strany cez realpath: inak sa na Windows líšia lomky a cache sa nezapíše.
+        if (
+            $cacheReal !== false
+            && $tempReal !== false
+            && $tempReal === $cacheReal
+            && @file_put_contents($temp, $data) === strlen($data)
+        ) {
+            queryCacheReplaceFile($temp, $file);
+        }
+    } finally {
+        if (is_file($temp)) {
+            @unlink($temp);
+        }
+    }
+}
+
+/**
+ * Ak výmena zlyhá, ponechá pôvodný záznam aj pri súbežnom zápise.
+ */
+function queryCacheReplaceFile(string $temp, string $file): bool {
+    return @rename($temp, $file);
 }
 
 /**
  * @param array<mixed> $value
  */
-function queryCacheArrayIsScalarTree(array $value): bool {
+function queryCacheArrayIsScalarTree(array $value, int $depth = 1): bool {
+    if ($depth >= 64) {
+        return false;
+    }
     foreach ($value as $item) {
         if (is_array($item)) {
-            if (!queryCacheArrayIsScalarTree($item)) {
+            if (!queryCacheArrayIsScalarTree($item, $depth + 1)) {
                 return false;
             }
             continue;

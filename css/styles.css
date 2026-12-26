@@ -2591,7 +2591,6 @@ a.lang-chip {
 .marza-video-link {
   display: block;
   border-radius: 8px;
-  overflow: hidden;
   line-height: 0;
 }
 
@@ -2606,19 +2605,30 @@ a.lang-chip {
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  border-radius: 8px;
 }
 
-.marza-video-sound {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
+.marza-video-controls,
+.marza-video-wrap > .marza-video-sound {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.marza-video-sound,
+.marza-video-pause {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.45rem 0.85rem;
-  border: 1px solid rgb(255 255 255 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.85);
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.65);
+  background: rgb(0 0 0 / 0.92);
   color: #fff;
   font: inherit;
   font-size: 0.9rem;
@@ -2626,13 +2636,27 @@ a.lang-chip {
   cursor: pointer;
 }
 
-.marza-video-sound:hover {
-  background: rgb(0 0 0 / 0.85);
+.marza-video-sound:hover,
+.marza-video-pause:hover {
+  background: #000;
 }
 
-.marza-video-sound:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
+@media print {
+  .marza-video,
+  .marza-video-controls,
+  .marza-video-sound,
+  .marza-video-pause {
+    display: none !important;
+  }
+
+  .marza-video-link {
+    overflow: visible;
+    line-height: normal;
+  }
+
+  .marza-video-link::before {
+    content: attr(aria-label);
+  }
 }
 
 .martinus-banners {
@@ -2643,15 +2667,53 @@ a.lang-chip {
 }
 
 .martinus-banner-container {
+  position: relative;
   width: min(100%, 300px);
   aspect-ratio: 1;
 }
 
+.martinus-banner-clip,
+.martinus-banner-link {
+  position: absolute;
+  inset: 0;
+}
+
+.martinus-banner-clip {
+  overflow: hidden;
+}
+
 .martinus-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
   width: 300px;
   height: 300px;
   max-width: none;
   border: 0;
   transform-origin: top left;
+}
+
+@media print {
+  .martinus-banners {
+    display: block;
+  }
+
+  .martinus-banner-container {
+    width: auto;
+    aspect-ratio: auto;
+    break-inside: avoid;
+  }
+
+  .martinus-banner-clip {
+    display: none !important;
+  }
+
+  .martinus-banner-link {
+    position: static;
+  }
+
+  .martinus-banner-link::before {
+    content: attr(aria-label);
+  }
 }

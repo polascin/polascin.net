@@ -21,6 +21,8 @@ const chromeCandidates = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome",
   "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/snap/bin/chromium",
 ].filter(Boolean);
 
 export const CHROME = chromeCandidates.find((candidate) =>
@@ -61,15 +63,33 @@ export const readAxeSource = () =>
     "utf8",
   );
 
-// LOCAL_ROOT: koreň pracovného stromu; css/styles.css a js/main.js sa potom
-// pri načítaní z produkcie nahradia lokálnymi súbormi (test pred nasadením).
+// LOCAL_ROOT: pracovný strom, z ktorého sa čítajú CSS a JS verejných stránok.
 // SCROLLBARS=1: klasické posuvníky, aby sa šírka rozloženia líšila od šírky
 // media query tak ako u návštevníkov na Windows.
 export const LOCAL_ROOT = process.env.LOCAL_ROOT || "";
-const LOCAL_FILES = {
-  "/css/styles.css": "text/css; charset=utf-8",
-  "/js/main.js": "application/javascript; charset=utf-8",
-};
+const localAssetPaths = [
+  "css/fonts.css",
+  "css/icons.css",
+  "css/styles.css",
+  "js/clarity-consent.css",
+  "js/clarity-consent.js",
+  "js/consent-default.js",
+  "js/main.js",
+  "js/responsive-banner.js",
+];
+const localAssets = new Map(
+  LOCAL_ROOT
+    ? localAssetPaths.map((file) => [
+        `${BASE}/${file}`,
+        {
+          type: file.endsWith(".css")
+            ? "text/css; charset=utf-8"
+            : "application/javascript; charset=utf-8",
+          body: fs.readFileSync(path.join(LOCAL_ROOT, file)).toString("base64"),
+        },
+      ])
+    : [],
+);
 
 export async function launch() {
   const args = [
@@ -79,6 +99,10 @@ export async function launch() {
     "--lang=sk-SK",
   ];
   if (process.env.SCROLLBARS !== "1") args.push("--hide-scrollbars");
+  // Chromium na Linuxe odmieta beh pod rootom bez tohto prepínača.
+  if (typeof process.getuid === "function" && process.getuid() === 0) {
+    args.push("--no-sandbox", "--disable-dev-shm-usage");
+  }
   // Puppeteer v headless režime pridáva --hide-scrollbars sám.
   const browser = await puppeteer.launch({
     executablePath: CHROME,
@@ -114,30 +138,23 @@ async function stubThirdParty(page, log) {
     { urlPattern: "*analytics.google.com*" },
     { urlPattern: "*doubleclick.net*" },
   ];
-  if (LOCAL_ROOT) {
-    for (const route of Object.keys(LOCAL_FILES))
-      patterns.push({ urlPattern: `${BASE}${route}*` });
+  for (const url of localAssets.keys()) {
+    patterns.push({ urlPattern: url }, { urlPattern: `${url}\\?*` });
   }
   await client.send("Fetch.enable", { patterns });
   client.on("Fetch.requestPaused", async (event) => {
     const url = event.request.url;
-    const localRoute = LOCAL_ROOT
-      ? Object.keys(LOCAL_FILES).find((route) =>
-          url.startsWith(`${BASE}${route}`),
-        )
-      : undefined;
-    if (localRoute) {
+    const localAsset = localAssets.get(url.split("?", 1)[0]);
+    if (localAsset) {
       try {
         await client.send("Fetch.fulfillRequest", {
           requestId: event.requestId,
           responseCode: 200,
           responseHeaders: [
-            { name: "Content-Type", value: LOCAL_FILES[localRoute] },
+            { name: "Content-Type", value: localAsset.type },
             { name: "Cache-Control", value: "no-store" },
           ],
-          body: fs
-            .readFileSync(path.join(LOCAL_ROOT, localRoute))
-            .toString("base64"),
+          body: localAsset.body,
         });
       } catch {
         // stránka sa už zavrela
@@ -216,7 +233,7 @@ export async function newPage(
     log.csp.push(violation),
   );
   await page.evaluateOnNewDocument(() => {
-    window.__cls = 0;
+    window.__shifts = [];
     window.__lcp = 0;
     document.addEventListener("securitypolicyviolation", (event) => {
       window.__auditCsp({
@@ -228,9 +245,27 @@ export async function newPage(
       });
     });
     try {
+      const describe = (node) => {
+        if (!node?.tagName) return node?.nodeName ?? "";
+        const id = node.id ? `#${node.id}` : "";
+        const classes = [...node.classList].slice(0, 3);
+        const suffix = classes.length ? `.${classes.join(".")}` : "";
+        return `${node.tagName.toLowerCase()}${id}${suffix}`;
+      };
+      const rect = (bounds) =>
+        bounds ? `${Math.round(bounds.y)}+${Math.round(bounds.height)}` : "";
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if (!entry.hadRecentInput) window.__cls += entry.value;
+          if (entry.hadRecentInput) continue;
+          window.__shifts.push({
+            t: entry.startTime,
+            value: entry.value,
+            sources: (entry.sources || []).map((source) => ({
+              node: describe(source.node),
+              from: rect(source.previousRect),
+              to: rect(source.currentRect),
+            })),
+          });
         }
       }).observe({ type: "layout-shift", buffered: true });
       new PerformanceObserver((list) => {

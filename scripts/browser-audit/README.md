@@ -42,7 +42,9 @@ Inak každý beh vytvorí nový súkromný dočasný priečinok a vypíše jeho 
 
 ## Nastavenie cez premenné prostredia
 
-Spoločné: `BASE_URL` (predvolene `https://polascin.net`), `CHROME_PATH`,
+Spoločné: `BASE_URL` (predvolene `https://polascin.net`), `CHROME_PATH`
+(na Linuxe aj `/usr/bin/chromium-browser` a `/snap/bin/chromium`; pod rootom
+Chromium dostane `--no-sandbox`, lebo inak sa nespustí),
 `AUDIT_OUT`, `LANGS` (napr. `sk,uk`), `THEMES` (`light,dark`), `STATES`
 (`banner` je prvá návšteva bez uloženého súhlasu, `clean` je uložené
 odmietnutie), `PAGES`, `SCROLLBARS=1` (klasický posuvník namiesto skrytého),
@@ -81,9 +83,11 @@ npm run keyboard
 
 ## Overenie zmeny pred nasadením (`LOCAL_ROOT`)
 
-Ak `LOCAL_ROOT` ukazuje na koreň repozitára, skript odpovie na požiadavky
-`/css/styles.css` a `/js/main.js` lokálnymi súbormi a zvyšok stránky príde z
-produkcie. Zmenu v CSS alebo JavaScripte tak možno overiť v skutočnom
+Ak `LOCAL_ROOT` ukazuje na koreň repozitára, skript odpovie na presnú adresu
+aj s query stringom pri `css/fonts.css`, `css/icons.css`, `css/styles.css`,
+`js/clarity-consent.css`, `js/clarity-consent.js`, `js/consent-default.js`,
+`js/main.js` a `js/responsive-banner.js`. Ostatné požiadavky idú na cieľ
+`BASE_URL`. Zmenu v CSS alebo JavaScripte tak možno overiť v skutočnom
 prehliadači ešte pred nasadením. PHP šablóny sa takto neskúšajú, tie ostávajú
 produkčné. Po nasadení spusti ten istý beh bez `LOCAL_ROOT`.
 

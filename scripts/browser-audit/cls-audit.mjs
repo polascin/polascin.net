@@ -2,13 +2,14 @@
 //
 // Každý beh má nový profil bez cache, takže meria prvú návštevu. Pre každý
 // záznam `layout-shift` vypíše hodnotu, čas a zdroje (selektor prvku,
-// pôvodný a nový obdĺžnik). LOCAL_ROOT podsunie lokálny css/styles.css
-// a js/main.js, takže opravu možno overiť pred nasadením.
+// pôvodný a nový obdĺžnik). LOCAL_ROOT použije lokálne CSS a JavaScript,
+// takže opravu možno overiť pred nasadením.
 //
 // Premenné: LANGS (predvolene uk), VIEWPORTS (desktop,mobile), PAGES (home),
 // RUNS (1). Požiadavky idú postupne s prestávkou, kvôli limitu hostingu.
 
 import { BASE, launch, newLog, newPage, gotoWithRetry, sleep } from "./lib.mjs";
+import { CLS_LIMIT, clsScore } from "./cls-score.mjs";
 
 const VIEWPORTS = {
   desktop: { width: 1280, height: 800 },
@@ -56,40 +57,21 @@ try {
             viewport,
           );
           await page.setCacheEnabled(false);
-          await page.evaluateOnNewDocument(() => {
-            window.__shifts = [];
-            const describe = (node) => {
-              if (!node || !node.tagName) return String(node && node.nodeName);
-              let text = node.tagName.toLowerCase();
-              if (node.id) text += `#${node.id}`;
-              if (node.classList && node.classList.length)
-                text += `.${[...node.classList].slice(0, 3).join(".")}`;
-              return text;
-            };
-            const rect = (r) =>
-              r ? `${Math.round(r.y)}+${Math.round(r.height)}` : "";
-            new PerformanceObserver((list) => {
-              for (const entry of list.getEntries()) {
-                if (entry.hadRecentInput) continue;
-                window.__shifts.push({
-                  value: Number(entry.value.toFixed(4)),
-                  t: Math.round(entry.startTime),
-                  sources: (entry.sources || []).map((source) => ({
-                    node: describe(source.node),
-                    from: rect(source.previousRect),
-                    to: rect(source.currentRect),
-                  })),
-                });
-              }
-            }).observe({ type: "layout-shift", buffered: true });
-          });
           const url = `${BASE}${PAGES[pageName] || pageName}${
             (PAGES[pageName] || pageName).includes("?") ? "&" : "?"
           }lang=${lang}`;
-          await gotoWithRetry(page, url);
+          const response = await gotoWithRetry(page, url);
+          if (response?.status() !== 200) {
+            invalid += 1;
+            console.log(
+              `${pageName} ${lang} ${viewportName} beh ${run}: NEPLATNÉ, HTTP ${response?.status() ?? "bez odpovede"}`,
+            );
+            await context.close();
+            continue;
+          }
           await sleep(1500);
           const shifts = await page.evaluate(() => window.__shifts);
-          const total = shifts.reduce((sum, entry) => sum + entry.value, 0);
+          const score = clsScore(shifts);
           // 429 alebo 503 na štýl či skript (limit hostingu) vykreslí stránku
           // bez CSS a nameraný posun nehovorí nič o webe (Beh #69).
           const limited = log.bad.filter((entry) =>
@@ -102,21 +84,23 @@ try {
                 .map(
                   (entry) => `${entry.status} ${new URL(entry.url).pathname}`,
                 )
-                .join(", ")} (CLS ${total.toFixed(4)} sa nezapočítava)`,
+                .join(", ")} (CLS ${score.toFixed(4)} sa nezapočítava)`,
             );
             await context.close();
             continue;
           }
           valid += 1;
-          worst = Math.max(worst, total);
+          worst = Math.max(worst, score);
           console.log(
-            `${pageName} ${lang} ${viewportName} beh ${run}: CLS ${total.toFixed(4)} (${shifts.length} posunov)`,
+            `${pageName} ${lang} ${viewportName} beh ${run}: CLS ${score.toFixed(4)} (${shifts.length} posunov)`,
           );
           for (const entry of shifts) {
             const sources = entry.sources
               .map((source) => `${source.node} ${source.from}->${source.to}`)
               .join("; ");
-            console.log(`  ${entry.t} ms  ${entry.value}  ${sources}`);
+            console.log(
+              `  ${Math.round(entry.t)} ms  ${entry.value.toFixed(4)}  ${sources}`,
+            );
           }
           await context.close();
         }
@@ -127,8 +111,8 @@ try {
   await browser.close();
 }
 
-if (invalid) console.log(`Neplatných behov (limit hostingu): ${invalid}`);
-if (worst > 0.1) {
+if (invalid) console.log(`Neplatných behov: ${invalid}`);
+if (worst > CLS_LIMIT) {
   console.log(`CLS NÁLEZY (najhorší ${worst.toFixed(4)})`);
   process.exitCode = 1;
 } else if (valid === 0) {

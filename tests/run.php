@@ -50,11 +50,41 @@ expectSame(null, requestPositiveInt(['id' => '0'], 'id'), 'Nula nie je platné i
 expectSame(null, requestPositiveInt(['id' => '-3'], 'id'), 'Záporné id je neplatné');
 expectSame(null, requestPositiveInt(['id' => '1e3'], 'id'), 'Exponent nie je platné id');
 expectSame(null, requestPositiveInt(['id' => '99999999999'], 'id'), 'Príliš veľké id je neplatné');
+expectSame(null, requestPositiveInt(['id' => "42\n"], 'id'), 'Identifikátor nesmie končiť novým riadkom');
 expectSame(null, requestPositiveInt([], 'id'), 'Chýbajúce id je null');
+expectSame(0, requestWholeInt([], 'sort_order'), 'Chýbajúce poradie je 0');
+expectSame(0, requestWholeInt(['sort_order' => ''], 'sort_order'), 'Prázdne poradie je 0');
+expectSame(12, requestWholeInt(['sort_order' => '12'], 'sort_order'), 'Poradie prijme celé číslo');
+expectSame(-3, requestWholeInt(['sort_order' => '-3'], 'sort_order'), 'Poradie smie byť záporné');
+expectSame(null, requestWholeInt(['sort_order' => ['1']], 'sort_order'), 'Poradie z poľa nie je 1');
+expectSame(null, requestWholeInt(['sort_order' => '1e2'], 'sort_order'), 'Exponent nie je poradie');
+expectSame(null, requestWholeInt(['sort_order' => '1.5'], 'sort_order'), 'Desatinné číslo nie je poradie');
+expectSame(null, requestWholeInt(['sort_order' => "12\n"], 'sort_order'), 'Poradie nesmie končiť novým riadkom');
+expectSame(null, requestWholeInt(['sort_order' => '2147483648'], 'sort_order'), 'Poradie nad SQL INT je neplatné');
+expectSame(-2147483648, requestWholeInt(['sort_order' => '-2147483648'], 'sort_order'), 'Dolná hranica SQL INT je platné poradie');
+expectSame('2024-02-29 12:05:00', parseArticlePublicationDate('2024-02-29T12:05')?->format('Y-m-d H:i:s'), 'Platný dátum publikovania v priestupnom roku');
+expectSame(null, parseArticlePublicationDate('2026-02-29T12:05'), 'Neexistujúci dátum publikovania sa nesmie posunúť na marec');
+$previousTimezone = date_default_timezone_get();
+date_default_timezone_set('Europe/Bratislava');
+expectSame(null, parseArticlePublicationDate('2026-03-29T02:30'), 'Čas vynechaný prechodom na letný čas sa nesmie posunúť');
+date_default_timezone_set($previousTimezone);
+expectSame(null, parseArticlePublicationDate("2026-12-01T10:\x0000"), 'NUL uprostred dátumu publikovania sa odmietne bez výnimky');
+expectSame(false, requestCheckbox([], 'flag'), 'Nezaškrtnuté políčko vo formulári chýba');
+expectSame(true, requestCheckbox(['flag' => '1'], 'flag'), 'Formulár posiela zaškrtnuté políčko ako 1');
+foreach ([null, ['1'], '0', 'false', "1\n", ''] as $invalidFlag) {
+    expectSame(null, requestCheckbox(['flag' => $invalidFlag], 'flag'), 'Chybná hodnota políčka nesmie zmeniť stav');
+}
 foreach (glob(dirname(__DIR__) . '/*.php') ?: [] as $csrfPage) {
+    $csrfPageSource = (string) file_get_contents($csrfPage);
     expectTrue(
-        !str_contains((string) file_get_contents($csrfPage), 'validateCsrfToken((string)'),
+        !str_contains($csrfPageSource, 'validateCsrfToken((string)'),
         basename($csrfPage) . ': validateCsrfToken() prijíma mixed, pole sa nesmie pretypovať na „Array“'
+    );
+    expectTrue(
+        !str_contains($csrfPageSource, '(string) ($_POST')
+            && !str_contains($csrfPageSource, '(string) ($_GET')
+            && !str_contains($csrfPageSource, '(string) ($_REQUEST'),
+        basename($csrfPage) . ' nesmie pretypovať hodnotu z požiadavky na reťazec'
     );
 }
 $newsletterSource = (string) file_get_contents(dirname(__DIR__) . '/newsletter.php');
@@ -72,6 +102,27 @@ foreach (['admin_articles.php', 'admin_content.php', 'admin_contact.php', 'admin
         $adminIdPage . ' musí brať id cez requestPositiveInt() a CSRF token bez pretypovania'
     );
 }
+foreach (['admin_articles.php', 'admin_content.php'] as $adminEditPage) {
+    $adminEditSource = (string) file_get_contents(dirname(__DIR__) . '/' . $adminEditPage);
+    expectTrue(
+        str_contains($adminEditSource, "requestPositiveInt(\$_GET, 'edit')")
+            && str_contains($adminEditSource, "requestWholeInt(\$_POST, 'sort_order')")
+            && !str_contains($adminEditSource, 'is_numeric(')
+            && !str_contains($adminEditSource, "(int) \$_GET['edit']")
+            && !str_contains($adminEditSource, "(int) \$_POST['sort_order']")
+            && !str_contains($adminEditSource, "(int) (\$_POST['sort_order']"),
+        $adminEditPage . ' musí brať edit a poradie bez is_numeric() a priameho (int)'
+    );
+    expectTrue(
+        str_contains($adminEditSource, "if (\$id === null && array_key_exists('id', \$_POST)) {\n                \$errors[] ="),
+        $adminEditPage . ' nesmie pri uložení s neplatným odoslaným id vytvoriť nový záznam'
+    );
+}
+expectTrue(
+    substr_count((string) file_get_contents(dirname(__DIR__) . '/admin_articles.php'), "requestPositiveInt(\$_POST, 'translation_group')") === 2
+        && !str_contains((string) file_get_contents(dirname(__DIR__) . '/admin_articles.php'), "(int) \$_POST['translation_group']"),
+    'Prepnutie a zmazanie skupiny článkov musí brať translation_group cez requestPositiveInt()'
+);
 expectTrue(containsDisallowedSingleLineCharacters("Predmet\r\nBcc: x@example.com"), 'Jednoriadkové pole nesmie prijať CR/LF');
 expectTrue(containsDisallowedSingleLineCharacters("Meno\x00"), 'Jednoriadkové pole nesmie prijať NUL');
 expectTrue(!containsDisallowedSingleLineCharacters('Ľubomír Polaščín'), 'Bežné meno s diakritikou je platné');
@@ -1335,6 +1386,32 @@ expectTrue(
     '.gitignore musí vylúčiť nested adresár portfolio/'
 );
 expectTrue(
+    preg_match('~(^|\r?\n)\.DS_Store(\r?\n|$)~', $gitignoreRules) === 1,
+    '.gitignore musí vylúčiť .DS_Store'
+);
+$websupportSsh = (string) file_get_contents(dirname(__DIR__) . '/hooks/ops/websupport-ssh.sh');
+expectTrue(
+    str_contains($websupportSsh, 'StrictHostKeyChecking=yes')
+        && str_contains($websupportSsh, '-4')
+        && str_contains($websupportSsh, 'HostName="$ip"')
+        && str_contains($websupportSsh, 'ssh -n')
+        && !str_contains($websupportSsh, 'StrictHostKeyChecking=no')
+        && !str_contains($websupportSsh, 'ssh-keygen')
+        && !str_contains($websupportSsh, 'UserKnownHostsFile=/dev/null'),
+    'websupport-ssh.sh skúša IPv4 a nevypína kontrolu host kľúča'
+);
+$browserAuditPackage = json_decode((string) file_get_contents(dirname(__DIR__) . '/scripts/browser-audit/package.json'), true);
+$browserAuditLock = json_decode((string) file_get_contents(dirname(__DIR__) . '/scripts/browser-audit/package-lock.json'), true);
+expectSame(
+    '^8.23.0',
+    $browserAuditPackage['overrides']['ws'] ?? '',
+    'browser-audit musí držať ws aspoň na opravenej rade 8.23'
+);
+expectTrue(
+    version_compare((string) ($browserAuditLock['packages']['node_modules/ws']['version'] ?? '0'), '8.23.0', '>='),
+    'package-lock browser-audit nesmie vrátiť ws pod 8.23.0'
+);
+expectTrue(
     preg_match('~(^|\r?\n)portfolio(\r?\n|$)~', $deployIgnoreRules) === 1,
     '.deployignore musí vylúčiť portfolio z nasadenia'
 );
@@ -1450,6 +1527,8 @@ foreach (array_keys(appLanguages()) as $dialysisLinkLang) {
 // zoznam porovná so živou ponukou a pri zmene sa aktualizuje tu aj na stránke
 // (viď .audit.md, sekcia 7). Kontrola hľadá celý href, lebo kratší permalink
 // je prefixom dlhšieho (sk-nefro-baza-1 vs -en, -de, -it a -kompendium).
+// Pole permalink na Gumroade je pri knihách SK Nefro krátky kód.
+// Verejná adresa je url bez query a krátky kód na ňu len presmeruje (Beh #127).
 $soldPublicationLinks = [
     'https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1',
     'https://polascin.gumroad.com/l/sk-nefro-baza-1',
@@ -1466,20 +1545,37 @@ $soldPublicationLinks = [
     'https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1-it',
     'https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1-kompendium-it',
     'https://nefro.polascin.net/publikacia.php?slug=marza-z-krvi',
+    'https://polascin.gumroad.com/l/marza-z-krvi',
     'https://polascin.gumroad.com/l/sk-nefro-belegt-wahrscheinlich-offen-de',
     'https://polascin.gumroad.com/l/hcilux',
     'https://polascin.gumroad.com/l/veszhk',
 ];
-foreach ($soldPublicationLinks as $soldPublicationLink) {
-    $soldPublicationHref = 'href="' . $soldPublicationLink . '"';
-    expectSame(1, substr_count($homeTemplate, $soldPublicationHref), "Dynamická stránka musí obsahovať odkaz {$soldPublicationLink}");
-    expectSame(1, substr_count($staticFallback, $soldPublicationHref), "Statický fallback musí obsahovať odkaz {$soldPublicationLink}");
-    expectSame(1, substr_count($legacyFallback, $soldPublicationHref), "Starší fallback musí obsahovať odkaz {$soldPublicationLink}");
+sort($soldPublicationLinks);
+foreach (['index.php' => $homeTemplate, 'index.html' => $staticFallback, 'weblogo/index.html' => $legacyFallback] as $catalogPage => $catalogSource) {
+    $sectionId = $catalogPage === 'weblogo/index.html' ? 'products' : 'publications';
+    preg_match('~<section\b[^>]*\bid="' . $sectionId . '"[^>]*>(.*?)</section>~s', $catalogSource, $catalogSection);
+    preg_match_all('~\bhref="(https://(?:nefro\.polascin\.net/publikacia\.php\?|polascin\.gumroad\.com/l/)[^"]+)"~', $catalogSection[1] ?? '', $catalogLinks);
+    $actualPublicationLinks = $catalogLinks[1];
+    sort($actualPublicationLinks);
+    foreach ($soldPublicationLinks as $soldPublicationLink) {
+        expectTrue(in_array($soldPublicationLink, $actualPublicationLinks, true), "{$catalogPage} musí v katalógu obsahovať {$soldPublicationLink}");
+    }
+    expectSame($soldPublicationLinks, $actualPublicationLinks, "{$catalogPage} musí mať v sekcii predávaných publikácií presný zoznam predajných odkazov");
 }
 // Sekcia Marža z krvi vedie priamo na produkt, nie na koreň obchodu.
 $marzaGumroadHref = 'href="https://polascin.gumroad.com/l/marza-z-krvi"';
-expectSame(1, substr_count($homeTemplate, $marzaGumroadHref), 'Dynamická stránka musí v sekcii Marža z krvi odkazovať na produkt na Gumroade');
-expectSame(1, substr_count($staticFallback, $marzaGumroadHref), 'Statický fallback musí v sekcii Marža z krvi odkazovať na produkt na Gumroade');
+foreach (['index.php' => $homeTemplate, 'index.html' => $staticFallback] as $catalogPage => $catalogSource) {
+    $beforeCatalog = explode('<section id="publications"', $catalogSource, 2)[0];
+    expectSame(1, substr_count($beforeCatalog, $marzaGumroadHref), "{$catalogPage} musí zachovať priamy odkaz na Maržu z krvi pred katalógom");
+}
+foreach (array_keys(appLanguages()) as $catalogLang) {
+    $catalogMessages = require dirname(__DIR__) . '/lang/' . $catalogLang . '.php';
+    expectSame('Marža z krvi (Gumroad)', $catalogMessages['home.link_pub_gumroad_marza'] ?? '', "Katalóg {$catalogLang} musí pomenovať titul a predajňu");
+    expectTrue(str_contains($catalogMessages['home.project_gumroad_text'] ?? '', 'Marža z krvi'), "Opis Gumroadu v jazyku {$catalogLang} musí uviesť Maržu z krvi");
+    $ebookLabel = $catalogMessages['home.marza_martinus_ebook'] ?? '';
+    $printLabel = $catalogMessages['home.marza_martinus_print'] ?? '';
+    expectTrue(str_contains($ebookLabel, 'Martinus') && str_contains($printLabel, 'Martinus') && $ebookLabel !== $printLabel, "Odkazy Martinusu musia v jazyku {$catalogLang} rozlíšiť vydania");
+}
 // Kex reset hostingu prerušil 2026-10-29 čistenie po nasadení; idempotentné
 // kroky sa preto opakujú cez ssh_idempotent.
 foreach (
@@ -1534,6 +1630,7 @@ $soldPublicationKeys = [
     'home.link_pub_nefro_baza_it',
     'home.link_pub_nefro_kompendium_it',
     'home.link_pub_nefro_marza',
+    'home.link_pub_gumroad_marza',
     'home.link_pub_evidence_de',
     'home.link_pub_medicinsky_post',
     'home.link_pub_medical_fasting',
@@ -1694,6 +1791,13 @@ expectSame(
     'Stránkovanie sa musí preniesť do alternatív'
 );
 
+$articlesPhp = (string) file_get_contents(dirname(__DIR__) . '/articles.php');
+expectTrue(
+    str_contains($articlesPhp, "preg_match('/^[1-9][0-9]{0,8}\\z/', \$rawPage) === 1"),
+    'articles.php musí číslo strany uzavrieť kotvou \\z, aby nový riadok neprešiel'
+);
+expectTrue(preg_match('/^[1-9][0-9]{0,8}\z/', '2') === 1, 'Číslo strany z číslic je platné');
+expectTrue(preg_match('/^[1-9][0-9]{0,8}\z/', "2\n") !== 1, 'Číslo strany s novým riadkom nie je platné');
 // Regresia: `articles.php?page=1` má kanonickú URL bez parametra `page` a
 // `articles.php?slug=…` parameter `slug` vôbec nepozná. Zo `$_GET` by sa oba
 // dostali do hreflang a rozbili by súlad canonical ↔ hreflang.
@@ -3385,6 +3489,88 @@ expectTrue(
         && str_contains((string) file_get_contents(dirname(__DIR__) . '/js/main.js'), 'template.content'),
     'Šablóna cookie banneru musí byť <template> a main.js ju musí klonovať z .content'
 );
+// Partnerský rámec Martinusu je výnimka z frame-src len na úvodnej stránke.
+// Skripty v rámci ostávajú zakázané (sandbox bez allow-scripts).
+$authCspSource = (string) file_get_contents(dirname(__DIR__) . '/auth.php');
+expectTrue(
+    str_contains($authCspSource, "frame-src 'self'")
+        && str_contains($authCspSource, "\$robotsTagScript === 'index.php' ? \" https://partner.mrtns.eu\" : ''")
+        && substr_count($authCspSource, 'partner.mrtns.eu') === 1,
+    'frame-src smie povoliť partner.mrtns.eu iba na index.php'
+);
+foreach (['4304111', '4471909'] as $bannerItem) {
+    expectTrue(
+        preg_match('~<iframe\b[^>]*\ssrc="https://partner\.mrtns\.eu/banners/generator\.php\?uItem=' . $bannerItem . '&amp;[^\r\n]*\ssandbox="allow-same-origin" inert tabindex="-1"~', $homeTemplate) === 1,
+        'Rámec Martinusu zobrazuje grafiku bez samostatného zastavenia klávesnice'
+    );
+    expectTrue(
+        preg_match('~<a href="https://www\.martinus\.sk/\?uItem=' . $bannerItem . '&amp;[^\r\n]*class="martinus-banner-link"[^\r\n]*rel="noopener noreferrer" aria-label=~', $homeTemplate) === 1,
+        'Odkaz cez rámec musí viesť na príslušné vydanie a mať prístupný názov'
+    );
+}
+expectTrue(
+    str_contains($homeTemplate, 'js/responsive-banner.js?v=')
+        && str_contains($homeTemplate, "assetVersion('js/responsive-banner.js')"),
+    'Skript pre rámce Martinusu musí používať verziu pre cache'
+);
+$responsiveBanner = (string) file_get_contents(dirname(__DIR__) . '/js/responsive-banner.js');
+expectTrue(
+    str_contains($responsiveBanner, 'scale(${scale})')
+        && !str_contains($responsiveBanner, 'innerHTML')
+        && !str_contains($responsiveBanner, 'eval('),
+    'js/responsive-banner.js škáluje rámec a nevkladá HTML'
+);
+$bannerStyles = (string) file_get_contents(dirname(__DIR__) . '/css/styles.css');
+expectTrue(
+    preg_match('/\.martinus-banner-container\s*\{[^}]*position:\s*relative\b[^}]*aspect-ratio:\s*1\s*;/', $bannerStyles) === 1
+        && preg_match('/\.martinus-banner-clip\s*\{[^}]*overflow:\s*hidden\b/', $bannerStyles) === 1
+        && preg_match('/\.martinus-banner\s*\{[^}]*position:\s*absolute\b/', $bannerStyles) === 1,
+    'Natívna výška rámca Martinusu nesmie zväčšiť štvorcový kontajner na mobile'
+);
+expectTrue(
+    preg_match_all('~<div class="martinus-banner-clip">\s*<iframe[^\r\n]+\s*</div>\s*<a[^\r\n]+class="martinus-banner-link"~', $homeTemplate) === 2,
+    'Orezáva sa iba rámec, obrys odkazu Martinusu ostáva mimo orezania'
+);
+$staticHome = (string) file_get_contents(dirname(__DIR__) . '/index.html');
+expectTrue(
+    preg_match('/<video\b[^>]*\sautoplay\b/', $homeTemplate) !== 1
+        && preg_match('/<video\b[^>]*\sautoplay\b/', $staticHome) !== 1,
+    'Ukážka Marža z krvi nesmie mať autoplay v HTML. Spúšťa ju skript, a to len bez reduced motion'
+);
+expectTrue(
+    preg_match('~<a\b[^>]*class="marza-video-link"[^>]*>.*?</a>\s*<div class="marza-video-controls">~s', $homeTemplate) === 1
+        && str_contains($homeTemplate, 'class="marza-video-pause"')
+        && str_contains($homeTemplate, 'class="marza-video-sound"')
+        && str_contains($homeTemplate, "te('home.marza_video_pause')")
+        && str_contains($homeTemplate, "te('home.marza_video_play')")
+        && str_contains($staticHome, 'class="marza-video-pause"')
+        && !str_contains($responsiveBanner, 'if (!video.muted && video.paused)'),
+    'Pozastavenie a zvuk ukážky sú mimo odkazu a zapnutie zvuku prehrávanie nespúšťa'
+);
+expectTrue(
+    str_contains($responsiveBanner, 'prefers-reduced-motion')
+        && str_contains($responsiveBanner, 'marza-video-pause')
+        && preg_match('/\.marza-video-sound,\s*\.marza-video-pause\s*\{[^}]*min-height:\s*44px;/', $bannerStyles) === 1
+        && preg_match('/@media print\s*\{[^}]*\.marza-video,/', $bannerStyles) === 1,
+    'Ovládanie ukážky má cieľ 44 px, rešpektuje reduced motion a v tlači sa video skryje'
+);
+$auditLivingRules = explode('## Beh #1', (string) file_get_contents(dirname(__DIR__) . '/.audit.md'), 2)[0];
+expectTrue(
+    !str_contains($auditLivingRules, 'spúšťa GitHub Actions deploy')
+        && str_contains($auditLivingRules, 'hooks/deploy.sh'),
+    'Živá časť .audit.md musí nasadenie viesť cez hooks/deploy.sh, nie cez push'
+);
+foreach ([
+    'footer.php', 'index.html', 'privacy.html', 'terms.html',
+    'weblogo/index.html', 'weblogo/privacy.html', 'weblogo/terms.html',
+] as $settingsPage) {
+    $markup = (string) file_get_contents(dirname(__DIR__) . '/' . $settingsPage);
+    expectTrue(
+        preg_match('/<button\b[^>]*class="cookie-settings-trigger"[^>]*aria-haspopup="dialog"[^>]*>/', $markup) === 1
+            && !str_contains($markup, 'aria-controls="cookie-consent-container"'),
+        $settingsPage . ': nastavenia cookies otvárajú dialóg v dynamickom obale'
+    );
+}
 $notFoundPage = (string) file_get_contents(dirname(__DIR__) . '/404.php');
 expectTrue(
     str_contains((string) file_get_contents(dirname(__DIR__) . '/.htaccess'), 'ErrorDocument 404 /404.php')
@@ -3723,7 +3909,35 @@ try {
     }
     queryCacheSet($testKey, [['item' => new stdClass()]]);
     expectTrue(queryCacheGet($testKey) === $sample, 'Cache nesmie zapísať vnorený objekt');
+
+    $recursive = [];
+    $recursive['self'] = &$recursive;
+    queryCacheSet($testKey, $recursive);
+    expectTrue(queryCacheGet($testKey) === $sample, 'Cyklické pole nesmie prepísať záznam cache');
+    unset($recursive['self']);
+
     expectTrue(queryCacheGet('../cache/' . $testKey) === null, 'Kľúč cache nesmie obsahovať cestu');
+    queryCacheSet('../cache/' . $testKey, 'invalid');
+    expectTrue(queryCacheGet($testKey) === $sample, 'Neplatný kľúč nesmie prepísať záznam cache');
+
+    // Otvorený čitateľ vidí pôvodný súbor, nový čitateľ dostane novú hodnotu.
+    if (PHP_OS_FAMILY !== 'Windows') {
+        $reader = fopen($testCache, 'rb');
+        try {
+            queryCacheSet($testKey, 'nová hodnota');
+            expectTrue(
+                json_decode(stream_get_contents($reader), true) === $sample,
+                'Prepísanie cache nesmie zmeniť už otvorený záznam'
+            );
+            expectTrue(queryCacheGet($testKey) === 'nová hodnota', 'Nový čitateľ musí dostať nový záznam');
+        } finally {
+            fclose($reader);
+        }
+    }
+
+    touch($testCache, time() - QUERY_CACHE_TTL - 1);
+    expectTrue(queryCacheGet($testKey) === null, 'Expirovaná cache nesmie vrátiť hodnotu');
+    expectTrue(is_file($testCache), 'Čítanie nesmie mazať cestu, ktorú môže obnoviť iný proces');
     foreach ([serialize([new stdClass()]), serialize(42), '{"broken":'] as $invalid) {
         file_put_contents($testCache, $invalid);
         expectTrue(queryCacheGet($testKey) === null, 'Cache musí odmietnuť staré aj poškodené záznamy');

@@ -78,7 +78,8 @@ skriptu) a aktualizuj pin `?v=` v `index.html`, `privacy.html` a `terms.html`.
 
 ## Nasadenie
 
-Produkčný workflow a lokálny deploy skript synchronizujú iba verejné súbory,
-chránia privátnu konfiguráciu a následne spustia databázové migrácie. Presné
-nastavenie tajomstiev, SSH host key a bezpečnostné poistky sú popísané v
+Bežná cesta je `hooks/deploy.sh` z vývojového počítača. Push do remotu nič
+nenasadzuje. Skript prenesie verejné súbory, chráni privátnu konfiguráciu a
+s prepínačom `--migrate` spustí databázové migrácie. GitHub Actions ostávajú
+len ručná záloha (`workflow_dispatch`). Postup, tajomstvá a poistky sú v
 [DEPLOY.md](DEPLOY.md).

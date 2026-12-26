@@ -33,7 +33,7 @@ if ($totpSetupExpired && $_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = (string) ($_POST['action'] ?? '');
+    $action = requestString($_POST, 'action');
     // Chyby dôvery/CSRF/must_change musia skončiť pri formulári, ktorý ich
     // spôsobil (TOTP alebo create_admin), nie vždy pri zmene hesla.
     $appendAdminFormError = static function (string $message) use (
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(403);
         $appendAdminFormError('Pred ďalšou správou stránky si musíte zmeniť dočasné heslo.');
     } elseif ($action === 'totp_begin') {
-        $confirmCredential = (string) ($_POST['confirm_credential'] ?? '');
+        $confirmCredential = requestString($_POST, 'confirm_credential');
         $rateKey = 'usr:' . substr(hash('sha256', (string) $currentAdminId), 0, 40);
         if ($confirmCredential === '' || strlen($confirmCredential) > APP_PASSWORD_MAX_BYTES) {
             $totpErrors[] = 'Potvrdenie identity zlyhalo.';
@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     } elseif ($action === 'totp_enable') {
         $pendingSecret = (string) ($_SESSION['totp_setup_secret'] ?? '');
-        $totpCode = trim((string) ($_POST['totp_code'] ?? ''));
+        $totpCode = trim(requestString($_POST, 'totp_code'));
         $rateKey = 'usr:' . substr(hash('sha256', (string) $currentAdminId), 0, 40);
         if ($pendingSecret === '') {
             $totpErrors[] = $totpSetupExpired
@@ -145,8 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } elseif ($action === 'totp_disable') {
-        $confirmCredential = (string) ($_POST['confirm_credential'] ?? '');
-        $totpCode = trim((string) ($_POST['totp_code'] ?? ''));
+        $confirmCredential = requestString($_POST, 'confirm_credential');
+        $totpCode = trim(requestString($_POST, 'totp_code'));
         $rateKey = 'usr:' . substr(hash('sha256', (string) $currentAdminId), 0, 40);
         if ($confirmCredential === '' || strlen($confirmCredential) > APP_PASSWORD_MAX_BYTES) {
             $totpErrors[] = 'Potvrdenie identity zlyhalo.';
@@ -190,9 +190,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } elseif ($action === 'change_password') {
-        $currentPassword = (string) ($_POST['current_password'] ?? '');
-        $newPassword = (string) ($_POST['new_password'] ?? '');
-        $newPasswordConfirmation = (string) ($_POST['new_password_confirmation'] ?? '');
+        $currentPassword = requestString($_POST, 'current_password');
+        $newPassword = requestString($_POST, 'new_password');
+        $newPasswordConfirmation = requestString($_POST, 'new_password_confirmation');
 
         if (strlen($currentPassword) > APP_PASSWORD_MAX_BYTES || $currentPassword === '') {
             $passwordErrors[] = 'Aktuálne heslo nie je správne.';
@@ -263,10 +263,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } elseif ($action === 'create_admin') {
-        $newAdminEmail = strtolower(trim((string) ($_POST['email'] ?? '')));
-        $authorizingPassword = (string) ($_POST['authorizing_password'] ?? '');
-        $initialPassword = (string) ($_POST['initial_password'] ?? '');
-        $initialPasswordConfirmation = (string) ($_POST['initial_password_confirmation'] ?? '');
+        $newAdminEmail = strtolower(trim(requestString($_POST, 'email')));
+        $authorizingPassword = requestString($_POST, 'authorizing_password');
+        $initialPassword = requestString($_POST, 'initial_password');
+        $initialPasswordConfirmation = requestString($_POST, 'initial_password_confirmation');
 
         if (
             !filter_var($newAdminEmail, FILTER_VALIDATE_EMAIL)

@@ -32,9 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $action = $_POST['action'] ?? '';
 
         if ($action === 'toggle_top') {
-            $groupId = isset($_POST['translation_group']) && is_numeric($_POST['translation_group'])
-                ? (int) $_POST['translation_group']
-                : 0;
+            $groupId = requestPositiveInt($_POST, 'translation_group') ?? 0;
             if ($groupId < 1) {
                 $errors[] = 'Skupina prekladov nie je platná.';
             } else {
@@ -55,9 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($action === 'delete_group') {
-            $groupId = isset($_POST['translation_group']) && is_numeric($_POST['translation_group'])
-                ? (int) $_POST['translation_group']
-                : 0;
+            $groupId = requestPositiveInt($_POST, 'translation_group') ?? 0;
             if ($groupId < 1) {
                 $errors[] = 'Skupina prekladov nie je platná.';
             } else {
@@ -86,21 +82,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (in_array($action, ['save', 'publish'], true)) {
             $id = requestPositiveInt($_POST, 'id');
-            $title = trim((string) ($_POST['title'] ?? ''));
-            $slug = trim((string) ($_POST['slug'] ?? ''));
-            $excerpt = strip_tags(trim((string) ($_POST['excerpt'] ?? '')));
-            $rawContent = trim((string) ($_POST['content'] ?? ''));
+            if ($id === null && array_key_exists('id', $_POST)) {
+                $errors[] = 'Identifikátor článku nie je platný.';
+            }
+            foreach ([
+                'slug' => 'Slug',
+                'excerpt' => 'Úryvok',
+                'author' => 'Autor',
+                'image' => 'Obálka',
+                'image_alt' => 'Alternatívny text obálky',
+                'published_at' => 'Dátum publikovania',
+            ] as $field => $label) {
+                if (isset($_POST[$field]) && !is_string($_POST[$field])) {
+                    $errors[] = $label . ' musí byť textová hodnota.';
+                }
+            }
+            $title = trim(requestString($_POST, 'title'));
+            $slug = trim(requestString($_POST, 'slug'));
+            $excerpt = strip_tags(trim(requestString($_POST, 'excerpt')));
+            $rawContent = trim(requestString($_POST, 'content'));
             $content = appTextLength($rawContent) <= 1000000 ? sanitizeHtmlContent($rawContent) : '';
-            $author = trim((string) ($_POST['author'] ?? ''));
-            $image = trim((string) ($_POST['image'] ?? ''));
-            $imageAlt = trim((string) ($_POST['image_alt'] ?? ''));
-            $articleLang = trim((string) ($_POST['lang'] ?? APP_DEFAULT_LANGUAGE));
-            $rawTranslationGroup = trim((string) ($_POST['translation_group'] ?? ''));
-            $translationGroup = $rawTranslationGroup === '' ? null : (int) $rawTranslationGroup;
-            $sortOrder = (int) ($_POST['sort_order'] ?? 0);
-            $publishedAt = trim((string) ($_POST['published_at'] ?? ''));
-            $isTop = isset($_POST['is_top']) ? 1 : 0;
-            $isPublished = ($action === 'publish' || isset($_POST['is_published'])) ? 1 : 0;
+            $author = trim(requestString($_POST, 'author'));
+            $image = trim(requestString($_POST, 'image'));
+            $imageAlt = trim(requestString($_POST, 'image_alt'));
+            // Chýbajúci jazyk ostáva predvolený. Pole by requestString vrátilo
+            // predvolenú hodnotu a článok by sa uložil v inom jazyku.
+            $articleLang = array_key_exists('lang', $_POST) && !is_string($_POST['lang'])
+                ? ''
+                : trim(requestString($_POST, 'lang', APP_DEFAULT_LANGUAGE));
+            $postedTranslationGroup = $_POST['translation_group'] ?? '';
+            $rawTranslationGroup = '';
+            $translationGroup = null;
+            if (!is_string($postedTranslationGroup)) {
+                $errors[] = 'Skupina prekladov musí byť kladné celé číslo.';
+            } else {
+                $rawTranslationGroup = trim($postedTranslationGroup);
+                if ($rawTranslationGroup !== '' && preg_match('/^[1-9][0-9]{0,8}$/', $rawTranslationGroup) !== 1) {
+                    $errors[] = 'Skupina prekladov musí byť kladné celé číslo.';
+                } elseif ($rawTranslationGroup !== '') {
+                    $translationGroup = (int) $rawTranslationGroup;
+                }
+            }
+            $sortOrder = requestWholeInt($_POST, 'sort_order');
+            if ($sortOrder === null) {
+                $errors[] = 'Poradie musí byť celé číslo.';
+                $sortOrder = 0;
+            }
+            $publishedAt = trim(requestString($_POST, 'published_at'), " \t\n\r");
+            $top = requestCheckbox($_POST, 'is_top');
+            $published = requestCheckbox($_POST, 'is_published');
+            if ($top === null || $published === null) {
+                $errors[] = 'Neplatný stav zverejnenia alebo zvýraznenia článku.';
+            }
+            $isTop = (int) $top;
+            $isPublished = (int) ($action === 'publish' || $published);
 
             if ($title === '' || appTextLength($title) > 255) {
                 $errors[] = 'Názov je povinný (max 255 znakov).';
@@ -153,9 +188,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!isSupportedLanguage($articleLang)) {
                 $errors[] = 'Zvolený jazyk nie je podporovaný.';
             }
-            if ($rawTranslationGroup !== '' && preg_match('/^[1-9][0-9]{0,8}$/', $rawTranslationGroup) !== 1) {
-                $errors[] = 'Skupina prekladov musí byť kladné celé číslo.';
-            }
             // V jednej skupine smie byť od každého jazyka najviac jeden článok, inak
             // by prepínač jazyka aj hreflang zobrazovali náhodne jeden z nich.
             if ($translationGroup !== null && isSupportedLanguage($articleLang)) {
@@ -180,9 +212,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($publishedAt === '') {
                 $publishedAt = date('Y-m-d H:i:s');
             } else {
-                $publishedDate = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $publishedAt);
-                $dateErrors = DateTimeImmutable::getLastErrors();
-                if (!$publishedDate || (is_array($dateErrors) && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))) {
+                $publishedDate = parseArticlePublicationDate($publishedAt);
+                if ($publishedDate === null) {
                     $errors[] = 'Dátum publikovania nie je platný.';
                 } else {
                     $publishedAt = $publishedDate->format('Y-m-d H:i:s');
@@ -250,9 +281,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (isset($_GET['edit']) && is_numeric($_GET['edit'])) {
+$editId = requestPositiveInt($_GET, 'edit');
+if ($editId !== null) {
     $stmt = $pdo->prepare("SELECT * FROM articles WHERE id = :id LIMIT 1");
-    $stmt->execute([':id' => (int) $_GET['edit']]);
+    $stmt->execute([':id' => $editId]);
     $editing = $stmt->fetch();
 }
 

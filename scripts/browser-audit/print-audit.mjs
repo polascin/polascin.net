@@ -196,6 +196,23 @@ const analyseInPage = () => {
   const width = document.documentElement.scrollWidth;
   if (width > window.innerWidth + 1)
     out.overflow = { scrollWidth: width, innerWidth: window.innerWidth };
+
+  out.partnerBanners = [
+    ...document.querySelectorAll(".martinus-banner-container"),
+  ].map((container) => {
+    const frame = container.querySelector("iframe");
+    const link = container.querySelector("a");
+    const label = link?.getAttribute("aria-label");
+    return {
+      frameVisible: Boolean(frame?.getClientRects().length),
+      labelVisible: Boolean(
+        label &&
+        link.getClientRects().length &&
+        getComputedStyle(link).position === "static" &&
+        getComputedStyle(link, "::before").content === JSON.stringify(label),
+      ),
+    };
+  });
   return out;
 };
 
@@ -252,6 +269,15 @@ async function auditOne(browser, ua, { lang, theme, state, name, pathName }) {
       "pevný prvok v tlači",
       `${item.sig} (${item.position}, ${item.width} × ${item.height} px) sa vytlačí na každej strane`,
     );
+  for (const [index, banner] of result.partnerBanners.entries()) {
+    if (banner.frameVisible || !banner.labelVisible) {
+      add(
+        "fail",
+        "partnerský banner v tlači",
+        `Banner ${index + 1} sa má vytlačiť ako pomenovaný odkaz.`,
+      );
+    }
+  }
   for (const item of result.text) {
     const detail = `${item.sig}: ${item.count}× „${item.sample}“, farba ${item.color}${
       item.fill !== item.color ? `, výplň ${item.fill}` : ""

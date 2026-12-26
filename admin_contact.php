@@ -11,11 +11,11 @@ requireAdmin();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrfToken = $_POST['csrf_token'] ?? '';
     $id = requestPositiveInt($_POST, 'id') ?? 0;
-    $action = (string) ($_POST['action'] ?? '');
+    $action = requestString($_POST, 'action');
     if (!isTrustedStateChangingRequest() || !validateCsrfToken($csrfToken)) {
         setFlashMessage('error', 'Akciu sa nepodarilo overiť.');
     } elseif ($action === 'delete_all') {
-        $confirmation = (string) ($_POST['confirmation'] ?? '');
+        $confirmation = requestString($_POST, 'confirmation');
         if (!hash_equals('delete_all_contact_messages', $confirmation)) {
             setFlashMessage('error', 'Hromadné odstránenie nebolo potvrdené.');
         } else {

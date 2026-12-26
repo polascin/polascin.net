@@ -34,13 +34,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($action === 'save') {
             $id = requestPositiveInt($_POST, 'id');
-            $blockKey = trim((string) ($_POST['block_key'] ?? ''));
-            $title = trim((string) ($_POST['title'] ?? ''));
-            $rawContent = trim((string) ($_POST['content'] ?? ''));
+            if ($id === null && array_key_exists('id', $_POST)) {
+                $errors[] = 'Identifikátor bloku nie je platný.';
+            }
+            $blockKey = trim(requestString($_POST, 'block_key'));
+            $title = trim(requestString($_POST, 'title'));
+            $rawContent = trim(requestString($_POST, 'content'));
             $content = appTextLength($rawContent) <= 100000 ? sanitizeHtmlContent($rawContent) : '';
-            $blockLang = trim((string) ($_POST['lang'] ?? APP_DEFAULT_LANGUAGE));
-            $sortOrder = (int) ($_POST['sort_order'] ?? 0);
-            $isActive = isset($_POST['is_active']) ? 1 : 0;
+            $blockLang = array_key_exists('lang', $_POST) && !is_string($_POST['lang'])
+                ? ''
+                : trim(requestString($_POST, 'lang', APP_DEFAULT_LANGUAGE));
+            $sortOrder = requestWholeInt($_POST, 'sort_order');
+            if ($sortOrder === null) {
+                $errors[] = 'Poradie musí byť celé číslo.';
+                $sortOrder = 0;
+            }
+            $active = requestCheckbox($_POST, 'is_active');
+            if ($active === null) {
+                $errors[] = 'Neplatný stav bloku.';
+            }
+            $isActive = (int) $active;
+            if (!is_string($_POST['title'] ?? null) || !is_string($_POST['content'] ?? null)) {
+                $errors[] = 'Názov a obsah bloku musia byť textové hodnoty.';
+            }
 
             if (!preg_match('/^[a-z0-9_\-]+$/', $blockKey) || appTextLength($blockKey) > 64) {
                 $errors[] = 'Kľúč bloku je povinný a musí obsahovať iba malé písmená, čísla, podčiarkovníky a pomlčky.';
@@ -92,9 +108,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (isset($_GET['edit']) && is_numeric($_GET['edit'])) {
+$editId = requestPositiveInt($_GET, 'edit');
+if ($editId !== null) {
     $stmt = $pdo->prepare("SELECT * FROM content_blocks WHERE id = :id LIMIT 1");
-    $stmt->execute([':id' => (int) $_GET['edit']]);
+    $stmt->execute([':id' => $editId]);
     $editing = $stmt->fetch();
 }
 

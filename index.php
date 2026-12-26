@@ -177,19 +177,30 @@ $canonicalUrl = absoluteLangUrl($lang, 'index.php');
         <p><?= te('home.marza_text') ?></p>
         <div class="marza-video-wrap">
           <a href="https://www.martinus.sk/?uItem=4471909&amp;z=H8DMXS&amp;utm_source=z%3DH8DMXS&amp;utm_medium=url&amp;utm_campaign=partner" class="marza-video-link" target="_blank" rel="noopener noreferrer" aria-label="<?= te('home.marza_video_label') ?>">
-            <video class="marza-video" src="video/marza-z-krvi-ukazka.mp4?v=<?= htmlspecialchars(assetVersion('video/marza-z-krvi-ukazka.mp4'), ENT_QUOTES, 'UTF-8') ?>" poster="images/marza-z-krvi-ukazka-poster.jpg" width="960" height="540" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+            <video class="marza-video" src="video/marza-z-krvi-ukazka.mp4?v=<?= htmlspecialchars(assetVersion('video/marza-z-krvi-ukazka.mp4'), ENT_QUOTES, 'UTF-8') ?>" poster="images/marza-z-krvi-ukazka-poster.jpg" width="960" height="540" muted loop playsinline preload="metadata" aria-hidden="true"></video>
           </a>
-          <button type="button" class="marza-video-sound" aria-pressed="false" data-label-on="<?= te('home.marza_video_sound_on') ?>" data-label-off="<?= te('home.marza_video_sound_off') ?>">
-            <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
-            <span><?= te('home.marza_video_sound_on') ?></span>
-          </button>
+          <div class="marza-video-controls">
+            <button type="button" class="marza-video-pause" aria-pressed="false" data-label-pause="<?= te('home.marza_video_pause') ?>" data-label-play="<?= te('home.marza_video_play') ?>">
+              <span><?= te('home.marza_video_play') ?></span>
+            </button>
+            <button type="button" class="marza-video-sound" aria-pressed="false" data-label-on="<?= te('home.marza_video_sound_on') ?>" data-label-off="<?= te('home.marza_video_sound_off') ?>">
+              <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+              <span><?= te('home.marza_video_sound_on') ?></span>
+            </button>
+          </div>
         </div>
         <div class="martinus-banners">
           <div class="martinus-banner-container">
-            <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4304111&amp;brand_id=1&amp;z=H8DMXS&amp;color=violet&amp;show_price=0&amp;size=square" title="Marža z krvi, e-kniha: Martinus" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
+            <div class="martinus-banner-clip">
+              <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4304111&amp;brand_id=1&amp;z=H8DMXS&amp;color=violet&amp;show_price=0&amp;size=square" title="<?= te('home.marza_martinus_ebook') ?>" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-same-origin" inert tabindex="-1"></iframe>
+            </div>
+            <a href="https://www.martinus.sk/?uItem=4304111&amp;z=H8DMXS&amp;utm_source=z%3DH8DMXS&amp;utm_medium=banner2&amp;utm_campaign=partner" class="martinus-banner-link" target="_blank" rel="noopener noreferrer" aria-label="<?= te('home.marza_martinus_ebook') ?>"></a>
           </div>
           <div class="martinus-banner-container">
-            <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4471909&amp;brand_id=1&amp;z=H8DMXS&amp;color=orange&amp;show_price=0&amp;size=square" title="Marža z krvi, tlačená kniha: Martinus" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
+            <div class="martinus-banner-clip">
+              <iframe src="https://partner.mrtns.eu/banners/generator.php?uItem=4471909&amp;brand_id=1&amp;z=H8DMXS&amp;color=orange&amp;show_price=0&amp;size=square" title="<?= te('home.marza_martinus_print') ?>" class="martinus-banner" width="300" height="300" loading="lazy" sandbox="allow-same-origin" inert tabindex="-1"></iframe>
+            </div>
+            <a href="https://www.martinus.sk/?uItem=4471909&amp;z=H8DMXS&amp;utm_source=z%3DH8DMXS&amp;utm_medium=banner2&amp;utm_campaign=partner" class="martinus-banner-link" target="_blank" rel="noopener noreferrer" aria-label="<?= te('home.marza_martinus_print') ?>"></a>
           </div>
         </div>
         <script src="js/responsive-banner.js?v=<?= htmlspecialchars(assetVersion('js/responsive-banner.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
@@ -281,6 +292,7 @@ $canonicalUrl = absoluteLangUrl($lang, 'index.php');
         <a href="https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1-it" class="pill-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book" aria-hidden="true"></i> <?= te('home.link_pub_nefro_baza_it') ?></a>
         <a href="https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1-kompendium-it" class="pill-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book" aria-hidden="true"></i> <?= te('home.link_pub_nefro_kompendium_it') ?></a>
         <a href="https://nefro.polascin.net/publikacia.php?slug=marza-z-krvi" class="pill-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book" aria-hidden="true"></i> <?= te('home.link_pub_nefro_marza') ?></a>
+        <a href="https://polascin.gumroad.com/l/marza-z-krvi" class="pill-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book" aria-hidden="true"></i> <?= te('home.link_pub_gumroad_marza') ?></a>
         <a href="https://polascin.gumroad.com/l/sk-nefro-belegt-wahrscheinlich-offen-de" class="pill-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book" aria-hidden="true"></i> <?= te('home.link_pub_evidence_de') ?></a>
         <a href="https://polascin.gumroad.com/l/hcilux" class="pill-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book" aria-hidden="true"></i> <?= te('home.link_pub_medicinsky_post') ?></a>
         <a href="https://polascin.gumroad.com/l/veszhk" class="pill-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-book" aria-hidden="true"></i> <?= te('home.link_pub_medical_fasting') ?></a>

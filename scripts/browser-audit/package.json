@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Kontroly polascin.net v skutočnom prehliadači: rozloženie, axe-core, kontrast, súhlas, klávesnica, tlač a režimy prístupnosti",
   "scripts": {
+    "test": "node --test cls-score.test.mjs layout-cls.test.mjs local-assets.test.mjs",
     "layout": "node layout-audit.mjs",
     "cls": "node cls-audit.mjs",
     "banner": "node banner-audit.mjs",
@@ -20,5 +21,8 @@
   "dependencies": {
     "axe-core": "4.14.0",
     "puppeteer-core": "25.16.0"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }

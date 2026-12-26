@@ -8,7 +8,7 @@
 .claude/*
 !.claude/skills/
 
-# Trunk linter cache — celý adresár je lokálny
+# Trunk linter cache, celý adresár je lokálny
 .trunk/
 
 # Cursor: pravidlá zdieľame v gite, lokálne nastavenia nie
@@ -16,7 +16,7 @@
 !.cursor/rules/
 !.cursor/skills/
 
-# Citlivé súbory — nikdy do gitu
+# Citlivé súbory, nikdy do gitu
 .env
 *.env
 *.ini
@@ -30,7 +30,10 @@ private/
 # Lokálne pomocné súbory
 code.txt
 
-# Nested klon polascin.com (vlastný git, logy kontaktov) — nie súčasť tohto webu
+# Metadáta Finderu. Už sledované kópie z indexu odstráni až samostatný commit.
+.DS_Store
+
+# Nested klon polascin.com (vlastný git, logy kontaktov), nie súčasť tohto webu
 portfolio/
 
 # Generuje sa pri nasadení (workflow aj hooks/deploy.sh), do gitu nepatrí
