@@ -49,3 +49,11 @@ riadok a SHA-256 celého súboru s koncami riadkov LF. Po zmene súboru treba
 opätovne preveriť všetky jeho nálezy. Pri zmene volaných funkcií alebo pravidiel
 preverte aj ich použitie v nezmenených súboroch. Výnimky neobnovujte automaticky.
 Samostatne zostávajú kontroly závislostí npm a tajomstiev ggshield.
+
+## Linux
+
+Inštalátor aj `scan.py` počítajú s Windows: `codeql.exe` a `opengrep.exe`
+v `%USERPROFILE%\.cache\polascin-sast`. Linuxový balík tu nie je. Na TEO
+sa sken nespúšťa sťahovaním náhrady, ak by počas neho na `/` zostalo menej
+ako 32 GiB voľného miesta. Kým lokálne binárky nie sú v tejto cache, výsledok
+auditu je neoverený, nie tichý súhlas. Reporty sa na GitHub neposielajú.

@@ -1522,13 +1522,16 @@ foreach (array_keys(appLanguages()) as $dialysisLinkLang) {
     );
 }
 
-// Predávané publikácie: katalóg z 2026-10-23 (nefro.polascin.net/publikacie.php
+// Predávané publikácie: katalóg z 2026-12-27 (nefro.polascin.net/publikacie.php
 // a profil polascin.gumroad.com, pole products v Inertia JSON). Pri audite sa
 // zoznam porovná so živou ponukou a pri zmene sa aktualizuje tu aj na stránke
 // (viď .audit.md, sekcia 7). Kontrola hľadá celý href, lebo kratší permalink
 // je prefixom dlhšieho (sk-nefro-baza-1 vs -en, -de, -it a -kompendium).
+// Talianske kompendium má na Gumroade slug compendio, nie kompendium.
 // Pole permalink na Gumroade je pri knihách SK Nefro krátky kód.
 // Verejná adresa je url bez query a krátky kód na ňu len presmeruje (Beh #127).
+// Prvá stránka profilu nemusí obsahovať všetky produkty: keď je total väčšie
+// než počet položiek, zvyšok vráti GET /products/search (Beh #130).
 $soldPublicationLinks = [
     'https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1',
     'https://polascin.gumroad.com/l/sk-nefro-baza-1',
@@ -1543,10 +1546,13 @@ $soldPublicationLinks = [
     'https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1-kompendium-de',
     'https://polascin.gumroad.com/l/sk-nefro-baza-1-kompendium-de',
     'https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1-it',
+    'https://polascin.gumroad.com/l/sk-nefro-baza-1-it',
     'https://nefro.polascin.net/publikacia.php?slug=sk-nefro-baza-1-kompendium-it',
+    'https://polascin.gumroad.com/l/sk-nefro-baza-1-compendio-it',
     'https://nefro.polascin.net/publikacia.php?slug=marza-z-krvi',
     'https://polascin.gumroad.com/l/marza-z-krvi',
     'https://polascin.gumroad.com/l/sk-nefro-belegt-wahrscheinlich-offen-de',
+    'https://polascin.gumroad.com/l/sk-nefro-dimostrato-probabile-aperto-it',
     'https://polascin.gumroad.com/l/hcilux',
     'https://polascin.gumroad.com/l/veszhk',
 ];
@@ -1572,10 +1578,18 @@ foreach (array_keys(appLanguages()) as $catalogLang) {
     $catalogMessages = require dirname(__DIR__) . '/lang/' . $catalogLang . '.php';
     expectSame('Marža z krvi (Gumroad)', $catalogMessages['home.link_pub_gumroad_marza'] ?? '', "Katalóg {$catalogLang} musí pomenovať titul a predajňu");
     expectTrue(str_contains($catalogMessages['home.project_gumroad_text'] ?? '', 'Marža z krvi'), "Opis Gumroadu v jazyku {$catalogLang} musí uviesť Maržu z krvi");
+    expectTrue(
+        str_contains($catalogMessages['home.project_gumroad_text'] ?? '', 'Dimostrato, probabile, aperto'),
+        "Opis Gumroadu v jazyku {$catalogLang} musí uviesť taliansky titul o miere dôkazu"
+    );
     $ebookLabel = $catalogMessages['home.marza_martinus_ebook'] ?? '';
     $printLabel = $catalogMessages['home.marza_martinus_print'] ?? '';
     expectTrue(str_contains($ebookLabel, 'Martinus') && str_contains($printLabel, 'Martinus') && $ebookLabel !== $printLabel, "Odkazy Martinusu musia v jazyku {$catalogLang} rozlíšiť vydania");
 }
+expectTrue(
+    str_contains($staticFallback, 'Dimostrato, probabile, aperto'),
+    'Statický fallback musí v opise Gumroadu uviesť taliansky titul o miere dôkazu'
+);
 // Kex reset hostingu prerušil 2026-10-29 čistenie po nasadení; idempotentné
 // kroky sa preto opakujú cez ssh_idempotent.
 foreach (
@@ -1628,10 +1642,13 @@ $soldPublicationKeys = [
     'home.link_pub_nefro_kompendium_de',
     'home.link_pub_gumroad_kompendium_de',
     'home.link_pub_nefro_baza_it',
+    'home.link_pub_gumroad_baza_it',
     'home.link_pub_nefro_kompendium_it',
+    'home.link_pub_gumroad_kompendium_it',
     'home.link_pub_nefro_marza',
     'home.link_pub_gumroad_marza',
     'home.link_pub_evidence_de',
+    'home.link_pub_evidence_it',
     'home.link_pub_medicinsky_post',
     'home.link_pub_medical_fasting',
 ];
