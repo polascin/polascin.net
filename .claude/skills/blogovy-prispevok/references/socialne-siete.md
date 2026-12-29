@@ -134,3 +134,14 @@ K týmto štyrom slugom už nezakladaj príspevok na žiadnej zo štyroch sietí
 - Threads: `https://www.threads.com/intent/post?text=…&url=…` predvyplní text aj kartu s obrázkom, netreba písať do editora.
 - Facebook: `https://www.facebook.com/sharer/sharer.php?u=…` otvorí verejný príspevok s kartou, text sa dopíše. Pri karte „429 Too Many Requests“ použi Sharing Debugger, „Scrape Again“; platí to aj pre kartu na Threads.
 - Zoznam na profile Threads býva niekoľko minút neúplný a nový príspevok v ňom môže chýbať. Hlásenie „Uverejnené“ over cez jeho odkaz „Zobraziť“ alebo posunutím profilu a neopakuj odoslanie. Pri `povolenie-ktore-prezilo-pokus` tak vznikol duplikát, ktorý bol so súhlasom používateľa zmazaný.
+
+## Overené publikovanie 29. decembra 2026
+
+Slug `pacient-ktory-suhlasil-prilis-rychlo`, X a LinkedIn cez konektor Buffer s priloženým OG JPEG a popisom obrázka, Facebook a Threads cez Claude in Chrome s náhľadom z URL:
+
+- X: https://x.com/polascin/status/2137864825757749454
+- Facebook: https://www.facebook.com/lubomir.polascin/posts/pfbid02XsQqas5ws5aaPzhgzDW9WYe56LRxWMbrpPxbnbPhKssXk6mD29mNG6L7Yo6BgtGHl
+- LinkedIn: https://www.linkedin.com/feed/update/urn:li:share:7543630612264386560/
+- Threads: https://www.threads.com/@lubomirpolascin/post/Dhh6mXyCHMi
+
+K tomuto slugu už nezakladaj príspevok na žiadnej zo štyroch sietí. Poznámka: crawler Facebooku dostal po kontrole desiatich jazykov odpoveď 429; „Scrape Again“ prešlo až po približne 30 sekundách bez ďalších požiadaviek, potom sa opravila aj karta na Threads.
