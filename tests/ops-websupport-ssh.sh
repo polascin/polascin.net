@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Bez siete. Falošné ssh a getent overia výber argumentov a zachovanie stdin.
 set -euo pipefail
+# Falošné ssh číta stdin do konca. Zdedený otvorený vstup by test zasekol.
+exec </dev/null
 cd "$(dirname "$0")/.."
 
 root=$(mktemp -d)
